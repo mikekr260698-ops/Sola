@@ -1,6 +1,6 @@
 importScripts('https://cdn.webpushr.com/sw-server.min.js');
 
-const CACHE_NAME = 'sola-care-v4';
+const CACHE_NAME = 'sola-care-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const ASSETS = [
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
+  './icon-light-180.png',
+  './icon-dark-180.png',
+  './icon-sunrise-180.png',
   './webpushr-sw.js'
 ];
 

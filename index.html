@@ -12,7 +12,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Сола" />
   <meta name="theme-color" content="#faf6f0" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" media="(prefers-color-scheme: light)" href="./icon-light-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" media="(prefers-color-scheme: dark)" href="./icon-dark-180.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-light-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 
   <!-- Fonts -->
@@ -227,6 +229,9 @@
     html, body {
       height: 100%;
       width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      touch-action: pan-y;
       background-color: var(--bg);
       color: var(--text);
       font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
@@ -250,15 +255,17 @@
 
     /* ==================== APP SHELL ==================== */
     .app-shell {
+      width: 100%;
       max-width: 520px;
       margin: 0 auto;
       min-height: 100dvh;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       padding-top: calc(var(--safe-top) + 4px);
-      padding-bottom: calc(var(--safe-bottom) + 68px);
-      padding-left: 12px;
-      padding-right: 12px;
+      padding-bottom: calc(var(--safe-bottom) + 72px);
+      padding-left: 10px;
+      padding-right: 10px;
     }
 
     /* TOP BAR */
@@ -266,9 +273,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding: 2px 2px 6px;
       flex-shrink: 0;
+      width: 100%;
+    }
+
+    .top-bar > *, .entry-top-row > *, .tags-grid > *, .wheel-stage > *, .cal-header > * {
+      min-width: 0;
     }
 
     .brand-wrap {
@@ -377,15 +389,20 @@
       50% { opacity: 0.45; transform: scale(0.85); }
     }
 
-    /* ==================== SPLIT-SCREEN HOME TAB ==================== */
-    #tab-home {
+    /* ==================== SPLIT-SCREEN HOME & TODAY TABS ==================== */
+    #tab-today, #tab-calendar {
       display: flex;
       flex-direction: column;
       gap: 8px;
       flex: 1;
+      width: 100%;
+      min-width: 0;
     }
 
     .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
@@ -394,62 +411,66 @@
 
     /* UPPER HALF: CALENDAR */
     .cal-card {
-      padding: 8px 9px 7px;
+      padding: 8px 8px 7px;
     }
 
     .cal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       margin-bottom: 6px;
-      gap: 6px;
+      gap: 4px;
     }
 
     .cal-month-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
       border: 1px solid var(--card-border);
       background: var(--card-soft);
       color: var(--text);
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .icon-btn:active { transform: scale(0.93); }
 
     .cal-month-label {
       font-family: 'Nunito', sans-serif;
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 900;
       letter-spacing: -0.01em;
-      min-width: 122px;
+      min-width: 0;
+      white-space: nowrap;
       text-align: center;
+      padding: 0 2px;
     }
 
     .cal-header-right {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .chip-action {
       border: 1px solid var(--card-border);
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 5px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -662,8 +683,13 @@
       flex: 1;
       max-width: 210px;
       overflow: hidden;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 74%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, black 26%, black 74%, transparent 100%);
+      touch-action: pan-y;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+    }
+
+    #tab-today {
+      --wheel-item-h: 58px;
     }
 
     .wheel-highlight-bar {
@@ -674,33 +700,35 @@
       height: var(--wheel-item-h);
       transform: translateY(-50%);
       background: var(--accent-soft);
-      border: 1.5px solid rgba(217, 119, 6, 0.28);
-      border-radius: 14px;
+      border: 1.5px solid rgba(217, 119, 6, 0.30);
+      border-radius: 15px;
       pointer-events: none;
       z-index: 1;
     }
 
     .wheel-column {
       height: 100%;
-      width: 78px;
+      width: 84px;
       overflow-y: auto;
       scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
       position: relative;
       z-index: 2;
-      overscroll-behavior: contain;
+      overscroll-behavior-y: contain;
     }
 
     .wheel-column::-webkit-scrollbar { display: none; }
 
-    .wheel-column.dec-col { width: 54px; }
+    .wheel-column.dec-col { width: 58px; }
 
     .wheel-spacer {
       height: var(--wheel-item-h);
       flex-shrink: 0;
     }
 
+    /* Фиксированный font-size + только GPU transform/opacity — никаких лагов при прокрутке */
     .wheel-item {
       height: var(--wheel-item-h);
       display: flex;
@@ -708,20 +736,23 @@
       justify-content: center;
       scroll-snap-align: center;
       font-family: 'Nunito', sans-serif;
-      font-size: 28px;
-      font-weight: 800;
+      font-size: 46px;
+      font-weight: 900;
       color: var(--text-muted);
-      opacity: 0.42;
-      transform: scale(0.76);
-      transition: transform 0.14s ease, opacity 0.14s ease, color 0.14s ease;
+      opacity: 0.28;
+      transform: scale(0.58);
+      will-change: transform, opacity;
+      transition: transform 0.10s ease-out, opacity 0.10s ease-out, color 0.10s ease-out;
       cursor: pointer;
       user-select: none;
       font-variant-numeric: tabular-nums;
     }
 
+    #tab-today .wheel-item {
+      font-size: 54px;
+    }
+
     .wheel-item.active {
-      font-size: 38px;
-      font-weight: 900;
       color: var(--text);
       opacity: 1;
       transform: scale(1);
@@ -729,7 +760,7 @@
 
     .wheel-dot {
       font-family: 'Nunito', sans-serif;
-      font-size: 36px;
+      font-size: 42px;
       font-weight: 900;
       line-height: 1;
       color: var(--accent);
@@ -747,23 +778,69 @@
       background: var(--card-soft);
       border: 1px solid var(--card-border);
       border-radius: 18px;
-      padding: 12px 12px;
-      min-height: 130px;
+      padding: 14px 10px;
+      min-height: 132px;
     }
 
     .giant-number-input {
-      width: 150px;
-      border: 2px solid var(--accent);
+      width: 170px;
+      height: 76px;
+      border: 2.5px solid var(--accent);
       background: var(--card);
       color: var(--text);
-      border-radius: 16px;
+      border-radius: 18px;
       font-family: 'Nunito', sans-serif;
-      font-size: 48px;
+      font-size: 54px;
       font-weight: 900;
       text-align: center;
-      padding: 8px 6px;
+      padding: 4px 6px;
       outline: none;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* STEPPER (+ / - BIG BUTTONS) MODE */
+    .stepper-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px 10px;
+    }
+
+    .stepper-readout {
+      font-family: 'Nunito', sans-serif;
+      font-size: 60px;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stepper-btns-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .stepper-big-btn {
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stepper-big-btn:active {
+      transform: scale(0.94);
+      background: var(--accent-soft);
     }
 
     .status-strip {
@@ -1299,13 +1376,13 @@
       font-weight: 600;
     }
 
-    /* ==================== BOTTOM NAVIGATION ==================== */
+    /* ==================== BOTTOM NAVIGATION (4 TABS) ==================== */
     .tab-bar {
       position: fixed;
       left: 50%;
       bottom: calc(var(--safe-bottom) + 8px);
       transform: translateX(-50%);
-      width: min(496px, calc(100% - 20px));
+      width: min(496px, calc(100% - 18px));
       background: var(--nav-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -1313,8 +1390,8 @@
       border-radius: 22px;
       box-shadow: var(--shadow);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 5px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 4px;
       z-index: 40;
     }
 
@@ -1327,11 +1404,12 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 16px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      min-width: 0;
     }
 
     .nav-btn.active {
@@ -1576,6 +1654,125 @@
       flex-shrink: 0;
       box-shadow: var(--shadow-sm);
     }
+
+    /* TODAY LIST & SAVE SUCCESS ANIMATION */
+    .today-list-scroll {
+      max-height: 205px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @keyframes entryPopIn {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.95); background: var(--zone-ok-bg); }
+      60% { opacity: 1; transform: translateY(0) scale(1.015); background: var(--zone-ok-bg); }
+      100% { opacity: 1; transform: translateY(0) scale(1); background: var(--card-soft); }
+    }
+
+    .entry-pop {
+      animation: entryPopIn 0.85s ease-out forwards;
+      border-color: #10b981 !important;
+    }
+
+    .save-success-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 250;
+      opacity: 0;
+      transform: scale(0.86);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .save-success-overlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .save-success-card {
+      background: var(--card);
+      border: 2px solid #10b981;
+      border-radius: 28px;
+      padding: 22px 28px;
+      box-shadow: 0 20px 50px rgba(16, 185, 129, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      min-width: 240px;
+    }
+
+    .check-circle-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
+    }
+
+    .check-svg-path {
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+    }
+
+    .save-success-overlay.show .check-svg-path {
+      animation: checkDraw 0.45s 0.08s ease-out forwards;
+    }
+
+    @keyframes checkDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .thresh-stepper-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .icon-choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .icon-choice-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .icon-choice-img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
   </style>
 </head>
 <body>
@@ -1583,11 +1780,25 @@
   <!-- TOAST -->
   <div id="toastEl" class="toast"></div>
 
+  <!-- SAVE SUCCESS CELEBRATION OVERLAY -->
+  <div id="saveSuccessOverlay" class="save-success-overlay">
+    <div class="save-success-card">
+      <div class="check-circle-wrap">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="check-svg-path" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </div>
+      <div id="saveSuccessVal" class="tabular" style="font-size:36px;font-weight:900;line-height:1;">5.6 ммоль/л</div>
+      <div id="saveSuccessText" style="font-size:15px;font-weight:900;color:#10b981;">Показатель записан!</div>
+      <div id="saveSuccessSub" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">После еды • 12:30</div>
+    </div>
+  </div>
+
   <!-- ==================== 3-BUTTON TEST ENTRY OVERLAY ==================== -->
   <div id="loginOverlay" class="login-overlay hidden">
     <div class="login-card">
       <div style="display:flex;align-items:center;gap:12px;">
-        <img src="./apple-touch-icon.png" alt="Сола" style="width:54px;height:54px;border-radius:16px;box-shadow:var(--shadow-sm);" />
+        <img src="./icon-light-180.png" alt="Сола" class="app-brand-img" style="width:54px;height:54px;border-radius:16px;box-shadow:var(--shadow-sm);" />
         <div>
           <div style="font-family:'Nunito',sans-serif;font-size:25px;font-weight:900;line-height:1.05;">Сола</div>
           <div style="font-size:13px;color:var(--text-muted);font-weight:700;">Тестовый режим • Выберите роль для входа</div>
@@ -1638,7 +1849,7 @@
     <!-- TOP BAR -->
     <header class="top-bar">
       <button id="headerUserBtn" type="button" class="brand-wrap" onclick="openRoleSwitchModal()" style="background:none;border:none;color:inherit;text-align:left;cursor:pointer;" title="Быстро сменить роль">
-        <img src="./apple-touch-icon.png" alt="Сола" class="brand-icon" />
+        <img src="./icon-light-180.png" alt="Сола" class="brand-icon app-brand-img" />
         <div class="brand-title-col">
           <div class="brand-title">Сола</div>
           <div class="brand-user">
@@ -1658,8 +1869,111 @@
       </div>
     </header>
 
-    <!-- TAB 1: HOME (SPLIT CALENDAR + QUICK ENTRY / VIEWER) -->
-    <main id="tab-home">
+    <!-- ==================== TAB 1: СЕГОДНЯ (DEFAULT LARGE-FINGER VIEW) ==================== -->
+    <section id="tab-today">
+      <!-- UPPER HALF: TODAY'S DATE, CLOCK & ENTRIES LIST -->
+      <div class="card" style="padding:11px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div class="entry-top-row" style="gap:6px;">
+          <div>
+            <div id="todayDateHeading" style="font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;line-height:1.1;">Сегодня</div>
+            <div id="todayStatsSub" style="font-size:12px;font-weight:700;color:var(--text-muted);">Записей за сегодня: 0</div>
+          </div>
+          <label class="time-pill-wrap" title="Нажмите, чтобы изменить время" style="font-size:14px;padding:6px 12px;">
+            <span>🕒</span>
+            <span id="todayTimeDisplay" class="tabular">00:00</span>
+            <input id="todayTimeInput" type="time" class="time-native-input" oninput="onManualTimeChanged(this.value)" />
+          </label>
+        </div>
+
+        <!-- VIEWER HERO ON TODAY TAB -->
+        <div id="todayViewerHero" class="viewer-hero hidden" style="padding:10px 12px;">
+          <div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);">Последняя отметка</div>
+            <div id="todayViewerHeroVal" class="viewer-big-val" style="font-size:44px;">—</div>
+          </div>
+          <div class="viewer-meta">
+            <span id="todayViewerHeroZone" class="zone-pill zone-ok">Нет данных</span>
+            <div id="todayViewerHeroMeta" style="font-size:12px;font-weight:700;color:var(--text-muted);">Ожидание записи</div>
+          </div>
+        </div>
+
+        <div id="todayEntriesList" class="today-list-scroll"></div>
+      </div>
+
+      <!-- LOWER HALF: EXTRA-LARGE QUICK ENTRY FOR GRANDMA ON TODAY TAB -->
+      <div id="todayWriterCard" class="card entry-card" style="padding:10px 11px;gap:7px;">
+        <div class="entry-top-row">
+          <span class="date-pill" style="font-size:13px;">Добавить на сегодня</span>
+          <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="todayModeBtn">🎡 Крутилка</button>
+        </div>
+
+        <!-- MODE A: WHEEL PICKER -->
+        <div id="todayWheelStage" class="wheel-stage" style="padding:4px 8px;">
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:26px;" onclick="stepEntryValue(-0.1)" aria-label="Уменьшить">−</button>
+          <div class="wheel-drums-wrap">
+            <div class="wheel-highlight-bar"></div>
+            <div id="todayWheelIntCol" class="wheel-column" aria-label="Целое"></div>
+            <div class="wheel-dot">.</div>
+            <div id="todayWheelDecCol" class="wheel-column dec-col" aria-label="Десятые"></div>
+          </div>
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:26px;" onclick="stepEntryValue(0.1)" aria-label="Увеличить">+</button>
+        </div>
+
+        <!-- MODE B: DIRECT KEYBOARD INPUT -->
+        <div id="todayKeyboardStage" class="direct-input-stage hidden">
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:24px;" onclick="stepEntryValue(-0.5)">−</button>
+          <input id="todayDirectInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" class="giant-number-input" oninput="onDirectInputChanged(this.value)" />
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:24px;" onclick="stepEntryValue(0.5)">+</button>
+        </div>
+
+        <!-- MODE C: BIG + / - BUTTONS -->
+        <div id="todayStepperStage" class="stepper-stage hidden">
+          <div id="todayStepperVal" class="stepper-readout">5.6</div>
+          <div class="stepper-btns-grid">
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(-1)">−1</button>
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(-0.1)">−0.1</button>
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(0.1)">+0.1</button>
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(1)">+1</button>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <span id="todayZoneBadge" class="zone-pill zone-ok" style="font-size:13.5px;">🟢 В норме</span>
+          <span class="unit-label" style="font-size:13.5px;">ммоль/л</span>
+        </div>
+
+        <div class="tags-grid" style="gap:7px;">
+          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="fasting" onclick="selectEntryContext('fasting')">
+            <span>🌅 Натощак</span>
+            <span class="tag-box"></span>
+          </button>
+          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="before_meal" onclick="selectEntryContext('before_meal')">
+            <span>🍽️ До еды</span>
+            <span class="tag-box"></span>
+          </button>
+          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="after_meal" onclick="selectEntryContext('after_meal')">
+            <span>☕ После еды</span>
+            <span class="tag-box"></span>
+          </button>
+          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="bedtime" onclick="selectEntryContext('bedtime')">
+            <span>🌙 Перед сном</span>
+            <span class="tag-box"></span>
+          </button>
+        </div>
+
+        <input id="todayNoteInput" type="text" class="slim-note-input hidden" placeholder="Заметка (необязательно)..." />
+
+        <div class="save-row">
+          <button id="todayToggleNoteBtn" type="button" class="note-toggle-btn" style="width:52px;height:52px;" onclick="toggleEntryNote('today')" title="Добавить заметку">📝</button>
+          <button id="todaySaveBtn" type="button" class="primary-cta" style="min-height:52px;font-size:18.5px;" onclick="saveNewEntry(true)">✓ Записать • 5.6</button>
+        </div>
+      </div>
+
+      <div id="todayViewerBanner" class="readonly-banner hidden">👁️ Режим просмотра семьи • Новые отметки добавляет Бабушка</div>
+    </section>
+
+    <!-- ==================== TAB 2: КАЛЕНДАРЬ ==================== -->
+    <section id="tab-calendar" class="hidden">
       <!-- UPPER HALF: CALENDAR -->
       <section class="card cal-card">
         <div class="cal-header">
@@ -1686,7 +2000,7 @@
         <div id="calGrid" class="cal-grid"></div>
       </section>
 
-      <!-- LOWER HALF A: WRITER QUICK ENTRY (GRANDMA) -->
+      <!-- LOWER HALF A: WRITER QUICK ENTRY (ANY SELECTED DATE) -->
       <section id="writerEntryCard" class="card entry-card">
         <div class="entry-top-row">
           <div class="entry-datetime-group">
@@ -1697,12 +2011,12 @@
               <input id="entryTimeInput" type="time" class="time-native-input" oninput="onManualTimeChanged(this.value)" />
             </label>
           </div>
-          <button id="btnToggleInputMode" type="button" class="mode-switch-btn" onclick="toggleEntryInputMode()">⌨️ Набрать</button>
+          <button id="btnToggleInputMode" type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()">⌨️ Набрать</button>
         </div>
 
         <!-- WHEEL PICKER MODE -->
         <div id="wheelPickerStage" class="wheel-stage">
-          <button type="button" class="step-circle-btn" onclick="stepEntryValue(-0.1)" aria-label="Уменьшить">−</button>
+          <button type="button" class="step-circle-btn plusminus-btn" onclick="stepEntryValue(-0.1)" aria-label="Уменьшить">−</button>
 
           <div class="wheel-drums-wrap">
             <div class="wheel-highlight-bar"></div>
@@ -1711,14 +2025,25 @@
             <div id="wheelDecCol" class="wheel-column dec-col" aria-label="Десятые"></div>
           </div>
 
-          <button type="button" class="step-circle-btn" onclick="stepEntryValue(0.1)" aria-label="Увеличить">+</button>
+          <button type="button" class="step-circle-btn plusminus-btn" onclick="stepEntryValue(0.1)" aria-label="Увеличить">+</button>
         </div>
 
         <!-- DIRECT NUMBER KEYBOARD MODE -->
         <div id="directInputStage" class="direct-input-stage hidden">
-          <button type="button" class="step-circle-btn" onclick="stepEntryValue(-0.5)">−</button>
+          <button type="button" class="step-circle-btn plusminus-btn" onclick="stepEntryValue(-0.5)">−</button>
           <input id="directNumberInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" class="giant-number-input" oninput="onDirectInputChanged(this.value)" />
-          <button type="button" class="step-circle-btn" onclick="stepEntryValue(0.5)">+</button>
+          <button type="button" class="step-circle-btn plusminus-btn" onclick="stepEntryValue(0.5)">+</button>
+        </div>
+
+        <!-- STEPPER MODE -->
+        <div id="calStepperStage" class="stepper-stage hidden">
+          <div id="calStepperVal" class="stepper-readout" style="font-size:50px;">5.6</div>
+          <div class="stepper-btns-grid">
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(-1)">−1</button>
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(-0.1)">−0.1</button>
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(0.1)">+0.1</button>
+            <button type="button" class="stepper-big-btn" onclick="stepEntryValue(1)">+1</button>
+          </div>
         </div>
 
         <!-- COMFORT STATUS STRIP -->
@@ -1750,8 +2075,8 @@
         <input id="entryNoteInput" type="text" class="slim-note-input hidden" placeholder="Короткая заметка о самочувствии..." />
 
         <div class="save-row">
-          <button id="btnToggleNote" type="button" class="note-toggle-btn" onclick="toggleEntryNote()" title="Добавить заметку">📝</button>
-          <button id="btnSaveEntry" type="button" class="primary-cta" onclick="saveNewEntry()">✓ Записать • 5.6</button>
+          <button id="btnToggleNote" type="button" class="note-toggle-btn" onclick="toggleEntryNote('calendar')" title="Добавить заметку">📝</button>
+          <button id="btnSaveEntry" type="button" class="primary-cta" onclick="saveNewEntry(false)">✓ Записать • 5.6</button>
         </div>
       </section>
 
@@ -1777,7 +2102,7 @@
 
         <div class="readonly-banner">👁️ Режим просмотра семьи • Новые отметки добавляет Бабушка</div>
       </section>
-    </main>
+    </section>
 
     <!-- TAB 2: ANALYTICS -->
     <section id="tab-stats" class="section-stack hidden">
@@ -1922,13 +2247,33 @@
               <span class="tag-box"></span>
             </button>
           </div>
-          <div id="viewerThresholdWrap">
-            <label class="field-label">Порог высокого показателя (ммоль/л)</label>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-              <button type="button" class="secondary-btn thresh-btn" data-th="7.8" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(7.8)">≥ 7.8</button>
-              <button type="button" class="secondary-btn thresh-btn" data-th="8.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(8.5)">≥ 8.5</button>
-              <button type="button" class="secondary-btn thresh-btn" data-th="9.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(9.5)">≥ 9.5</button>
-              <button type="button" class="secondary-btn thresh-btn" data-th="10.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(10.5)">≥ 10.5</button>
+          <div id="viewerThresholdWrap" style="display:flex;flex-direction:column;gap:9px;">
+            <div>
+              <label class="field-label">Быстрый выбор высокого порога</label>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+                <button type="button" class="secondary-btn thresh-btn" data-th="7.8" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(7.8)">≥ 7.8</button>
+                <button type="button" class="secondary-btn thresh-btn" data-th="8.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(8.5)">≥ 8.5</button>
+                <button type="button" class="secondary-btn thresh-btn" data-th="9.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(9.5)">≥ 9.5</button>
+                <button type="button" class="secondary-btn thresh-btn" data-th="10.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(10.5)">≥ 10.5</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label class="field-label">Свой высокий (от ≥)</label>
+                <div class="thresh-stepper-row">
+                  <button type="button" class="icon-btn" style="width:40px;height:40px;font-size:18px;" onclick="adjustCustomThreshold('high', -0.1)">−</button>
+                  <input id="customHighThresholdInput" type="number" step="0.1" min="5" max="25" inputmode="decimal" class="text-input tabular" style="text-align:center;padding:8px 4px;font-size:16px;" onchange="onCustomThresholdInput('high', this.value)" />
+                  <button type="button" class="icon-btn" style="width:40px;height:40px;font-size:18px;" onclick="adjustCustomThreshold('high', 0.1)">+</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Свой низкий (до ≤)</label>
+                <div class="thresh-stepper-row">
+                  <button type="button" class="icon-btn" style="width:40px;height:40px;font-size:18px;" onclick="adjustCustomThreshold('low', -0.1)">−</button>
+                  <input id="customLowThresholdInput" type="number" step="0.1" min="2" max="6" inputmode="decimal" class="text-input tabular" style="text-align:center;padding:8px 4px;font-size:16px;" onchange="onCustomThresholdInput('low', this.value)" />
+                  <button type="button" class="icon-btn" style="width:40px;height:40px;font-size:18px;" onclick="adjustCustomThreshold('low', 0.1)">+</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1936,14 +2281,56 @@
         <div id="pushStatusBox" class="status-box">Проверка статуса уведомлений...</div>
       </div>
 
-      <!-- THEMES & FONT SCALE -->
+      <!-- WRITER INPUT MODE SETTINGS -->
+      <div id="writerInputModeCard" class="card settings-card">
+        <div class="card-title">⌨️ Способ набора показателя</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button type="button" class="test-role-btn" data-imode="wheel" onclick="setWriterInputMode('wheel')">
+            <div class="test-role-emoji" style="width:38px;height:38px;font-size:18px;">🎡</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:900;font-size:14.5px;">Колесо-будильник (крутить)</div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Крупные барабаны как в будильнике</div>
+            </div>
+            <span class="tag-box"></span>
+          </button>
+          <button type="button" class="test-role-btn" data-imode="keyboard" onclick="setWriterInputMode('keyboard')">
+            <div class="test-role-emoji" style="width:38px;height:38px;font-size:18px;">⌨️</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:900;font-size:14.5px;">Ввод цифрами (клавиатура)</div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Сразу набрать число крупно</div>
+            </div>
+            <span class="tag-box"></span>
+          </button>
+          <button type="button" class="test-role-btn" data-imode="stepper" onclick="setWriterInputMode('stepper')">
+            <div class="test-role-emoji" style="width:38px;height:38px;font-size:18px;">🔢</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:900;font-size:14.5px;">Большие кнопки + / −</div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Нажимать ±1 и ±0.1 без прокрутки</div>
+            </div>
+            <span class="tag-box"></span>
+          </button>
+        </div>
+        <button id="togglePlusMinusBtn" type="button" class="tag-check-btn" style="min-height:46px;font-size:14px;" onclick="toggleShowPlusMinus()">
+          <span>➕ Показывать кнопки «−» и «+»</span>
+          <span id="togglePlusMinusBox" class="tag-box">✓</span>
+        </button>
+      </div>
+
+      <!-- THEMES, ICON & FONT SCALE -->
       <div class="card settings-card">
-        <div class="card-title">🎨 Оформление и крупность</div>
+        <div class="card-title">🎨 Оформление, иконка и крупность</div>
         <div>
           <label class="field-label">Размер текста</label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button id="scaleBtnNormal" type="button" class="secondary-btn" onclick="setFontScale('normal')">Обычный (100%)</button>
             <button id="scaleBtnLarge" type="button" class="secondary-btn" onclick="setFontScale('large')">Крупный (110%)</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Иконка приложения (iOS светлая / тёмная)</label>
+          <div id="iconChoicesGrid" class="icon-preview-grid"></div>
+          <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;margin-top:5px;">
+            В режиме «Авто» iOS сама подставляет светлую или тёмную иконку при добавлении на экран «Домой».
           </div>
         </div>
         <div>
@@ -1987,16 +2374,23 @@
     </section>
   </div>
 
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <!-- ==================== BOTTOM NAVIGATION (4 TABS) ==================== -->
   <nav class="tab-bar">
-    <button id="nav-home" type="button" class="nav-btn active" onclick="switchTab('home')">
+    <button id="nav-today" type="button" class="nav-btn active" onclick="switchTab('today')">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <span>Сегодня</span>
+    </button>
+    <button id="nav-calendar" type="button" class="nav-btn" onclick="switchTab('calendar')">
       <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="4"></rect>
         <line x1="16" y1="2" x2="16" y2="6"></line>
         <line x1="8" y1="2" x2="8" y2="6"></line>
         <line x1="3" y1="10" x2="21" y2="10"></line>
       </svg>
-      <span>Дневник</span>
+      <span>Календарь</span>
     </button>
     <button id="nav-stats" type="button" class="nav-btn" onclick="switchTab('stats')">
       <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -2140,7 +2534,17 @@
       '#d97706', '#2563eb', '#d65a7b', '#2f855a', '#7c3aed', '#0891b2', '#e11d48', '#ea580c'
     ];
 
-    const WHEEL_ITEM_H = 40;
+    const ICON_STYLES = [
+      { id: 'auto', name: 'Авто (под тему iOS)', preview: './icon-light-180.png' },
+      { id: 'light', name: 'Светлая iOS', preview: './icon-light-180.png' },
+      { id: 'dark', name: 'Тёмная iOS', preview: './icon-dark-180.png' },
+      { id: 'sunrise', name: 'Рассвет', preview: './icon-sunrise-180.png' }
+    ];
+
+    const WHEEL_PAIRS = [
+      { key: 'today', intId: 'todayWheelIntCol', decId: 'todayWheelDecCol', itemH: 58 },
+      { key: 'calendar', intId: 'wheelIntCol', decId: 'wheelDecCol', itemH: 40 }
+    ];
     const INT_MIN = 1;
     const INT_MAX = 25;
 
@@ -2148,8 +2552,8 @@
       return {
         profiles: {
           grandma: { id: 'grandma', role: 'writer', relation: 'Главный дневник', name: 'Бабушка', username: 'babushka', email: '', googleSub: '', passHash: '', registered: true, color: '#d97706', avatar: '', pushSid: '', updatedAt: 0 },
-          mihail: { id: 'mihail', role: 'viewer', relation: 'Внук', name: 'Михаил', username: 'mihail', email: '', googleSub: '', passHash: '', registered: true, color: '#2563eb', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, updatedAt: 0 },
-          mama: { id: 'mama', role: 'viewer', relation: 'Дочь', name: 'Мама', username: 'mama', email: '', googleSub: '', passHash: '', registered: true, color: '#d65a7b', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, updatedAt: 0 }
+          mihail: { id: 'mihail', role: 'viewer', relation: 'Внук', name: 'Михаил', username: 'mihail', email: '', googleSub: '', passHash: '', registered: true, color: '#2563eb', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, notifyLowThreshold: 3.9, updatedAt: 0 },
+          mama: { id: 'mama', role: 'viewer', relation: 'Дочь', name: 'Мама', username: 'mama', email: '', googleSub: '', passHash: '', registered: true, color: '#d65a7b', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, notifyLowThreshold: 3.9, updatedAt: 0 }
         },
         entries: {},
         settings: {
@@ -2173,26 +2577,28 @@
       isLoggedIn: false,
       folderUrl: '',
       theme: 'cream',
-      fontScale: 'normal'
+      fontScale: 'normal',
+      inputMode: 'wheel',
+      showPlusMinus: true,
+      iconStyle: 'auto'
     };
 
     const initNow = new Date();
     let calYear = initNow.getFullYear();
     let calMonth = initNow.getMonth();
     let selectedDateKey = makeDateKey(initNow.getFullYear(), initNow.getMonth(), initNow.getDate());
-    let activeTab = 'home';
+    let activeTab = 'today';
     let authMode = 'login';
     let regSelectedSlot = 'grandma';
 
-    // Состояние быстрого ввода (колесо будильника)
+    // Состояние быстрого ввода (колесо будильника / набор / +- кнопки)
     let entryInt = 5;
     let entryDec = 6;
     let entryContext = suggestContextByHour(initNow.getHours());
-    let entryInputMode = 'wheel'; // 'wheel' | 'keyboard'
     let entryTimeStr = formatHHMM(initNow);
     let entryTimeManual = false;
     let isProgrammaticScroll = false;
-    let wheelScrollTimer = null;
+    let lastAddedEntryId = '';
 
     // Состояние модалок
     let modalDateKey = selectedDateKey;
@@ -2208,6 +2614,7 @@
       loadFromStorage();
       checkMagicSyncParam();
       applyThemeAndScale();
+      applyAppIcon();
       buildWheelPickers();
       setWheelFromFloat(5.6, false);
       selectEntryContext(entryContext);
@@ -2219,7 +2626,7 @@
         saveToStorage();
       }
 
-      renderAll();
+      switchTab('today');
       updateAuthOverlay();
       clearIosAppBadge();
 
@@ -2234,7 +2641,7 @@
 
       // Автообновление времени для быстрого ввода каждые 20 сек
       setInterval(() => {
-        if (!entryTimeManual && activeTab === 'home') {
+        if (!entryTimeManual && (activeTab === 'today' || activeTab === 'calendar')) {
           entryTimeStr = formatHHMM(new Date());
           updateTimeDisplay();
         }
@@ -2518,7 +2925,7 @@
       saveToStorage();
       applyThemeAndScale();
       updateAuthOverlay();
-      switchTab('home');
+      switchTab('today');
       closeRoleSwitchModal();
       const profile = appState.profiles[slot];
       showToast('Вы вошли как: ' + (profile ? profile.name : slot));
@@ -2689,87 +3096,157 @@
     }
 
     /********************************************************************
-     * КОЛЕСО-БУДИЛЬНИК (WHEEL PICKER) И БЫСТРЫЙ ВВОД
+     * КОЛЕСО-БУДИЛЬНИК (120FPS БЕЗ ЛАГОВ) И 3 СПОСОБА ВВОДА
      ********************************************************************/
     function buildWheelPickers() {
-      const intCol = document.getElementById('wheelIntCol');
-      const decCol = document.getElementById('wheelDecCol');
-      if (!intCol || !decCol) return;
+      WHEEL_PAIRS.forEach((pair) => {
+        const intCol = document.getElementById(pair.intId);
+        const decCol = document.getElementById(pair.decId);
+        if (!intCol || !decCol) return;
 
-      let intHtml = '<div class="wheel-spacer"></div>';
-      for (let i = INT_MIN; i <= INT_MAX; i++) {
-        intHtml += `<div class="wheel-item" data-val="${i}" onclick="snapWheelCol('int', ${i})">${i}</div>`;
-      }
-      intHtml += '<div class="wheel-spacer"></div>';
-      intCol.innerHTML = intHtml;
+        let intHtml = '<div class="wheel-spacer"></div>';
+        for (let i = INT_MIN; i <= INT_MAX; i++) {
+          intHtml += `<div class="wheel-item" data-val="${i}" onclick="snapWheelCol('int', ${i})">${i}</div>`;
+        }
+        intHtml += '<div class="wheel-spacer"></div>';
+        intCol.innerHTML = intHtml;
 
-      let decHtml = '<div class="wheel-spacer"></div>';
-      for (let d = 0; d <= 9; d++) {
-        decHtml += `<div class="wheel-item" data-val="${d}" onclick="snapWheelCol('dec', ${d})">${d}</div>`;
-      }
-      decHtml += '<div class="wheel-spacer"></div>';
-      decCol.innerHTML = decHtml;
+        let decHtml = '<div class="wheel-spacer"></div>';
+        for (let d = 0; d <= 9; d++) {
+          decHtml += `<div class="wheel-item" data-val="${d}" onclick="snapWheelCol('dec', ${d})">${d}</div>`;
+        }
+        decHtml += '<div class="wheel-spacer"></div>';
+        decCol.innerHTML = decHtml;
 
-      intCol.addEventListener('scroll', () => handleWheelScroll('int'), { passive: true });
-      decCol.addEventListener('scroll', () => handleWheelScroll('dec'), { passive: true });
+        let rafPending = false;
+        const bindScroll = (col, kind) => {
+          col.addEventListener('scroll', () => {
+            if (isProgrammaticScroll || rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+              rafPending = false;
+              handleWheelScroll(col, kind, pair.itemH);
+            });
+          }, { passive: true });
+        };
+        bindScroll(intCol, 'int');
+        bindScroll(decCol, 'dec');
+      });
     }
 
     function snapWheelCol(kind, val) {
       if (kind === 'int') entryInt = Math.max(INT_MIN, Math.min(INT_MAX, val));
       else entryDec = Math.max(0, Math.min(9, val));
-      syncWheelScrollPositions(true);
+      syncAllInputStages(true);
       updateEntryPreviewUI();
     }
 
-    function handleWheelScroll(kind) {
-      if (isProgrammaticScroll) return;
-      const col = document.getElementById(kind === 'int' ? 'wheelIntCol' : 'wheelDecCol');
-      if (!col) return;
-      const idx = Math.round(col.scrollTop / WHEEL_ITEM_H);
+    function handleWheelScroll(col, kind, itemH) {
+      const idx = Math.round(col.scrollTop / itemH);
+      let changed = false;
       if (kind === 'int') {
-        entryInt = Math.max(INT_MIN, Math.min(INT_MAX, INT_MIN + idx));
+        const nextInt = Math.max(INT_MIN, Math.min(INT_MAX, INT_MIN + idx));
+        if (nextInt !== entryInt) {
+          entryInt = nextInt;
+          changed = true;
+        }
       } else {
-        entryDec = Math.max(0, Math.min(9, idx));
+        const nextDec = Math.max(0, Math.min(9, idx));
+        if (nextDec !== entryDec) {
+          entryDec = nextDec;
+          changed = true;
+        }
       }
+      if (!changed) return;
       highlightWheelActiveItems();
       updateEntryPreviewUI();
-
-      clearTimeout(wheelScrollTimer);
-      wheelScrollTimer = setTimeout(() => {
-        syncWheelScrollPositions(true);
-      }, 90);
     }
 
     function syncWheelScrollPositions(smooth) {
-      const intCol = document.getElementById('wheelIntCol');
-      const decCol = document.getElementById('wheelDecCol');
-      if (!intCol || !decCol) return;
       isProgrammaticScroll = true;
-      const intTop = (entryInt - INT_MIN) * WHEEL_ITEM_H;
-      const decTop = entryDec * WHEEL_ITEM_H;
-      intCol.scrollTo({ top: intTop, behavior: smooth ? 'smooth' : 'auto' });
-      decCol.scrollTo({ top: decTop, behavior: smooth ? 'smooth' : 'auto' });
+      WHEEL_PAIRS.forEach((pair) => {
+        const intCol = document.getElementById(pair.intId);
+        const decCol = document.getElementById(pair.decId);
+        if (!intCol || !decCol) return;
+        const intTop = (entryInt - INT_MIN) * pair.itemH;
+        const decTop = entryDec * pair.itemH;
+        if (smooth) {
+          intCol.scrollTo({ top: intTop, behavior: 'smooth' });
+          decCol.scrollTo({ top: decTop, behavior: 'smooth' });
+        } else {
+          intCol.scrollTop = intTop;
+          decCol.scrollTop = decTop;
+        }
+      });
       highlightWheelActiveItems();
-      setTimeout(() => { isProgrammaticScroll = false; }, 160);
+      setTimeout(() => { isProgrammaticScroll = false; }, smooth ? 200 : 40);
     }
 
     function highlightWheelActiveItems() {
-      const intCol = document.getElementById('wheelIntCol');
-      const decCol = document.getElementById('wheelDecCol');
-      if (intCol) {
-        intCol.querySelectorAll('.wheel-item').forEach((el) => {
-          el.classList.toggle('active', Number(el.dataset.val) === entryInt);
-        });
-      }
-      if (decCol) {
-        decCol.querySelectorAll('.wheel-item').forEach((el) => {
-          el.classList.toggle('active', Number(el.dataset.val) === entryDec);
-        });
-      }
+      WHEEL_PAIRS.forEach((pair) => {
+        const intCol = document.getElementById(pair.intId);
+        const decCol = document.getElementById(pair.decId);
+        if (intCol) {
+          intCol.querySelectorAll('.wheel-item').forEach((el) => {
+            el.classList.toggle('active', Number(el.dataset.val) === entryInt);
+          });
+        }
+        if (decCol) {
+          decCol.querySelectorAll('.wheel-item').forEach((el) => {
+            el.classList.toggle('active', Number(el.dataset.val) === entryDec);
+          });
+        }
+      });
     }
 
     function getCurrentEntryFloat() {
       return Math.round((entryInt + entryDec / 10) * 10) / 10;
+    }
+
+    function syncAllInputStages(smooth = false) {
+      const mode = localPrefs.inputMode || 'wheel';
+      const showPM = localPrefs.showPlusMinus !== false;
+      const valStr = getCurrentEntryFloat().toFixed(1);
+
+      // Today stages
+      const tw = document.getElementById('todayWheelStage');
+      const tk = document.getElementById('todayKeyboardStage');
+      const ts = document.getElementById('todayStepperStage');
+      if (tw) tw.classList.toggle('hidden', mode !== 'wheel');
+      if (tk) tk.classList.toggle('hidden', mode !== 'keyboard');
+      if (ts) ts.classList.toggle('hidden', mode !== 'stepper');
+
+      // Calendar stages
+      const cw = document.getElementById('wheelPickerStage');
+      const ck = document.getElementById('directInputStage');
+      const cs = document.getElementById('calStepperStage');
+      if (cw) cw.classList.toggle('hidden', mode !== 'wheel');
+      if (ck) ck.classList.toggle('hidden', mode !== 'keyboard');
+      if (cs) cs.classList.toggle('hidden', mode !== 'stepper');
+
+      // Plus/Minus side buttons visibility
+      document.querySelectorAll('.plusminus-btn').forEach((b) => b.classList.toggle('hidden', !showPM));
+
+      // Mode switch pill labels
+      const modeLabels = { wheel: '🎡 Крутилка', keyboard: '⌨️ Набор', stepper: '🔢 Кнопки ±' };
+      const tBtn = document.getElementById('todayModeBtn');
+      const cBtn = document.getElementById('btnToggleInputMode');
+      if (tBtn) tBtn.textContent = modeLabels[mode] || '🎡 Крутилка';
+      if (cBtn) cBtn.textContent = modeLabels[mode] || '🎡 Крутилка';
+
+      // Sync numeric displays
+      const tInp = document.getElementById('todayDirectInput');
+      if (tInp && document.activeElement !== tInp) tInp.value = valStr;
+      const cInp = document.getElementById('directNumberInput');
+      if (cInp && document.activeElement !== cInp) cInp.value = valStr;
+      const tStep = document.getElementById('todayStepperVal');
+      if (tStep) tStep.textContent = valStr;
+      const cStep = document.getElementById('calStepperVal');
+      if (cStep) cStep.textContent = valStr;
+
+      if (mode === 'wheel') {
+        syncWheelScrollPositions(smooth);
+      }
     }
 
     function setWheelFromFloat(val, smooth = true) {
@@ -2777,11 +3254,7 @@
       entryInt = Math.floor(clamped);
       entryDec = Math.round((clamped - entryInt) * 10);
       if (entryDec >= 10) { entryInt += 1; entryDec = 0; }
-      syncWheelScrollPositions(smooth);
-      const dirInput = document.getElementById('directNumberInput');
-      if (dirInput && document.activeElement !== dirInput) {
-        dirInput.value = getCurrentEntryFloat().toFixed(1);
-      }
+      syncAllInputStages(smooth);
       updateEntryPreviewUI();
     }
 
@@ -2790,25 +3263,32 @@
       setWheelFromFloat(next, true);
     }
 
-    function toggleEntryInputMode() {
-      entryInputMode = (entryInputMode === 'wheel') ? 'keyboard' : 'wheel';
-      const wheelStage = document.getElementById('wheelPickerStage');
-      const directStage = document.getElementById('directInputStage');
-      const btn = document.getElementById('btnToggleInputMode');
-      if (entryInputMode === 'keyboard') {
-        wheelStage.classList.add('hidden');
-        directStage.classList.remove('hidden');
-        btn.textContent = '🎡 Крутилка';
-        const inp = document.getElementById('directNumberInput');
-        inp.value = getCurrentEntryFloat().toFixed(1);
-        inp.focus();
-        inp.select();
-      } else {
-        directStage.classList.add('hidden');
-        wheelStage.classList.remove('hidden');
-        btn.textContent = '⌨️ Набрать';
-        syncWheelScrollPositions(false);
+    function cycleEntryInputMode() {
+      const order = ['wheel', 'keyboard', 'stepper'];
+      const cur = localPrefs.inputMode || 'wheel';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      setWriterInputMode(next);
+    }
+
+    function setWriterInputMode(mode) {
+      localPrefs.inputMode = mode;
+      saveToStorage();
+      syncAllInputStages(false);
+      updateEntryPreviewUI();
+      if (activeTab === 'profile') renderSettingsTab();
+      if (mode === 'keyboard') {
+        const inp = activeTab === 'today'
+          ? document.getElementById('todayDirectInput')
+          : document.getElementById('directNumberInput');
+        if (inp) { inp.focus(); inp.select(); }
       }
+    }
+
+    function toggleShowPlusMinus() {
+      localPrefs.showPlusMinus = (localPrefs.showPlusMinus === false);
+      saveToStorage();
+      syncAllInputStages(false);
+      if (activeTab === 'profile') renderSettingsTab();
     }
 
     function onDirectInputChanged(raw) {
@@ -2818,6 +3298,11 @@
         const clamped = Math.round(num * 10) / 10;
         entryInt = Math.floor(clamped);
         entryDec = Math.round((clamped - entryInt) * 10);
+        const valStr = getCurrentEntryFloat().toFixed(1);
+        const tStep = document.getElementById('todayStepperVal');
+        if (tStep) tStep.textContent = valStr;
+        const cStep = document.getElementById('calStepperVal');
+        if (cStep) cStep.textContent = valStr;
         syncWheelScrollPositions(false);
         updateEntryPreviewUI();
       }
@@ -2825,7 +3310,7 @@
 
     function selectEntryContext(ctx) {
       entryContext = ctx;
-      document.querySelectorAll('.tag-check-btn').forEach((btn) => {
+      document.querySelectorAll('.tag-check-btn[data-ctx]').forEach((btn) => {
         const active = btn.dataset.ctx === ctx;
         btn.classList.toggle('active', active);
         const box = btn.querySelector('.tag-box');
@@ -2843,15 +3328,21 @@
     }
 
     function updateTimeDisplay() {
-      const disp = document.getElementById('entryTimeDisplay');
-      const inp = document.getElementById('entryTimeInput');
-      if (disp) disp.textContent = entryTimeStr;
-      if (inp && inp.value !== entryTimeStr) inp.value = entryTimeStr;
+      ['entryTimeDisplay', 'todayTimeDisplay'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = entryTimeStr;
+      });
+      ['entryTimeInput', 'todayTimeInput'].forEach((id) => {
+        const inp = document.getElementById(id);
+        if (inp && inp.value !== entryTimeStr) inp.value = entryTimeStr;
+      });
     }
 
-    function toggleEntryNote() {
-      const inp = document.getElementById('entryNoteInput');
-      const btn = document.getElementById('btnToggleNote');
+    function toggleEntryNote(scope) {
+      const inpId = scope === 'today' ? 'todayNoteInput' : 'entryNoteInput';
+      const btnId = scope === 'today' ? 'todayToggleNoteBtn' : 'btnToggleNote';
+      const inp = document.getElementById(inpId);
+      const btn = document.getElementById(btnId);
       if (!inp) return;
       const willOpen = inp.classList.contains('hidden');
       inp.classList.toggle('hidden', !willOpen);
@@ -2862,15 +3353,24 @@
     function updateEntryPreviewUI() {
       const val = getCurrentEntryFloat();
       const zone = getZoneInfo(val, entryContext);
-      const badge = document.getElementById('entryZoneBadge');
-      if (badge) {
-        badge.className = `zone-pill ${zone.cls}`;
-        badge.textContent = `${zone.icon} ${zone.label}`;
-      }
-      const btn = document.getElementById('btnSaveEntry');
-      if (btn) {
-        btn.textContent = `✓ Записать • ${val.toFixed(1)}`;
-      }
+      ['entryZoneBadge', 'todayZoneBadge'].forEach((id) => {
+        const badge = document.getElementById(id);
+        if (badge) {
+          badge.className = `zone-pill ${zone.cls}`;
+          badge.textContent = `${zone.icon} ${zone.label}`;
+        }
+      });
+      ['btnSaveEntry', 'todaySaveBtn'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn && !btn.dataset.flashing) {
+          btn.textContent = `✓ Записать • ${val.toFixed(1)}`;
+        }
+      });
+      const stepValEl = document.getElementById('todayStepperVal');
+      if (stepValEl) stepValEl.style.color = zone.color;
+      const cStepEl = document.getElementById('calStepperVal');
+      if (cStepEl) cStepEl.style.color = zone.color;
+
       const todayKey = makeDateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
       const dateLbl = document.getElementById('entryDateLabel');
       if (dateLbl) {
@@ -2878,21 +3378,60 @@
       }
     }
 
-    async function saveNewEntry() {
+    function showSaveSuccessAnimation(val, ctx, timeStr) {
+      try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
+      const overlay = document.getElementById('saveSuccessOverlay');
+      if (overlay) {
+        const ctxMeta = CONTEXT_META[ctx] || CONTEXT_META.before_meal;
+        const zone = getZoneInfo(val, ctx);
+        const valEl = document.getElementById('saveSuccessVal');
+        if (valEl) {
+          valEl.textContent = `${val.toFixed(1)} ммоль/л`;
+          valEl.style.color = zone.color;
+        }
+        const subEl = document.getElementById('saveSuccessSub');
+        if (subEl) subEl.textContent = `${ctxMeta.icon} ${ctxMeta.label} • ${timeStr}`;
+
+        overlay.classList.remove('show');
+        void overlay.offsetWidth;
+        overlay.classList.add('show');
+        clearTimeout(overlay._hideT);
+        overlay._hideT = setTimeout(() => overlay.classList.remove('show'), 1350);
+      }
+
+      ['todaySaveBtn', 'btnSaveEntry'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.dataset.flashing = '1';
+        btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+        btn.textContent = `✓ Записано! (${val.toFixed(1)})`;
+        setTimeout(() => {
+          delete btn.dataset.flashing;
+          btn.style.background = '';
+          updateEntryPreviewUI();
+        }, 1250);
+      });
+    }
+
+    async function saveNewEntry(forceToday) {
       if (!isWriter()) return;
+      const nowD = new Date();
+      const todayKey = makeDateKey(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+      const targetDateKey = forceToday ? todayKey : selectedDateKey;
+
       const val = getCurrentEntryFloat();
-      const timeToUse = entryTimeManual ? entryTimeStr : formatHHMM(new Date());
+      const timeToUse = entryTimeManual ? entryTimeStr : formatHHMM(nowD);
       entryTimeStr = timeToUse;
       updateTimeDisplay();
 
-      const noteEl = document.getElementById('entryNoteInput');
+      const noteEl = document.getElementById(forceToday ? 'todayNoteInput' : 'entryNoteInput');
       const note = noteEl ? noteEl.value.trim() : '';
       const id = 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const ts = combineDateTimeMs(selectedDateKey, timeToUse);
+      const ts = combineDateTimeMs(targetDateKey, timeToUse);
 
       const newEntry = {
         id: id,
-        dateKey: selectedDateKey,
+        dateKey: targetDateKey,
         timeStr: timeToUse,
         timestamp: ts,
         value: val,
@@ -2903,24 +3442,27 @@
         deleted: false
       };
       appState.entries[id] = newEntry;
+      lastAddedEntryId = id;
 
-      if (noteEl) {
-        noteEl.value = '';
-        noteEl.classList.add('hidden');
-      }
-      const noteBtn = document.getElementById('btnToggleNote');
-      if (noteBtn) noteBtn.classList.remove('active');
+      ['todayNoteInput', 'entryNoteInput'].forEach((nId) => {
+        const el = document.getElementById(nId);
+        if (el) { el.value = ''; el.classList.add('hidden'); }
+      });
+      ['todayToggleNoteBtn', 'btnToggleNote'].forEach((bId) => {
+        const b = document.getElementById(bId);
+        if (b) b.classList.remove('active');
+      });
       entryTimeManual = false;
 
       saveToStorage();
       renderAll();
-      showToast(`Записано: ${val.toFixed(1)} ммоль/л`);
+      showSaveSuccessAnimation(val, entryContext, timeToUse);
       notifyRelativesAboutEntry(newEntry);
       await pushToCloud();
     }
 
     /********************************************************************
-     * РЕНДЕРИНГ КАЛЕНДАРЯ, ДОМАШНЕГО ЭКРАНА И МОДАЛКИ ДНЯ
+     * РЕНДЕРИНГ СЕГОДНЯ, КАЛЕНДАРЯ И МОДАЛКИ ДНЯ
      ********************************************************************/
     function renderAll() {
       const me = appState.profiles[localPrefs.myProfileId] || appState.profiles.grandma;
@@ -2930,11 +3472,96 @@
       if (uName) uName.textContent = me.name + (me.role === 'writer' ? '' : ' • просмотр');
 
       renderHeaderElapsed();
+      renderTodayTab();
       renderCalendar();
       renderLowerHalf();
+      syncAllInputStages(false);
 
       if (activeTab === 'stats') renderAnalytics();
       if (activeTab === 'profile') renderSettingsTab();
+    }
+
+    function renderTodayTab() {
+      const nowD = new Date();
+      const todayKey = makeDateKey(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+      const heading = document.getElementById('todayDateHeading');
+      if (heading) heading.textContent = `Сегодня, ${nowD.getDate()} ${MONTHS_GEN_RU[nowD.getMonth()]}`;
+
+      const writerMode = isWriter();
+      const tWriterCard = document.getElementById('todayWriterCard');
+      const tViewerHero = document.getElementById('todayViewerHero');
+      const tViewerBanner = document.getElementById('todayViewerBanner');
+      if (tWriterCard) tWriterCard.classList.toggle('hidden', !writerMode);
+      if (tViewerHero) tViewerHero.classList.toggle('hidden', writerMode);
+      if (tViewerBanner) tViewerBanner.classList.toggle('hidden', writerMode);
+
+      const all = getActiveEntries();
+      const todayEntries = all.filter((e) => e.dateKey === todayKey);
+
+      const statsSub = document.getElementById('todayStatsSub');
+      if (statsSub) {
+        if (todayEntries.length > 0) {
+          const avg = todayEntries.reduce((s, e) => s + e.value, 0) / todayEntries.length;
+          statsSub.textContent = `Записей сегодня: ${todayEntries.length} • среднее ${avg.toFixed(1)}`;
+        } else {
+          statsSub.textContent = 'Записей за сегодня пока нет';
+        }
+      }
+
+      if (!writerMode && tViewerHero) {
+        const hv = document.getElementById('todayViewerHeroVal');
+        const hz = document.getElementById('todayViewerHeroZone');
+        const hm = document.getElementById('todayViewerHeroMeta');
+        if (all.length > 0) {
+          const latest = all[all.length - 1];
+          const z = getZoneInfo(latest.value, latest.context);
+          const ctx = CONTEXT_META[latest.context] || CONTEXT_META.before_meal;
+          const elapsed = formatElapsedRu(Math.max(0, Date.now() - Number(latest.timestamp || 0)));
+          hv.textContent = latest.value.toFixed(1);
+          hv.style.color = z.color;
+          hz.className = `zone-pill ${z.cls}`;
+          hz.textContent = `${z.icon} ${z.label}`;
+          hm.textContent = `${formatShortDate(latest.dateKey)}, ${latest.timeStr} • ${ctx.label} (${elapsed} назад)`;
+        } else {
+          hv.textContent = '—';
+          hv.style.color = 'var(--text-muted)';
+          hz.className = 'zone-pill zone-ok';
+          hz.textContent = 'Нет записей';
+          hm.textContent = 'Ожидание первой отметки';
+        }
+      }
+
+      const listEl = document.getElementById('todayEntriesList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (todayEntries.length === 0) {
+        listEl.innerHTML = `<div class="status-box" style="text-align:center;color:var(--text-muted);">Сегодня ещё ничего не добавлено</div>`;
+        return;
+      }
+
+      todayEntries.slice().reverse().forEach((e) => {
+        const z = getZoneInfo(e.value, e.context);
+        const ctx = CONTEXT_META[e.context] || CONTEXT_META.before_meal;
+        const row = document.createElement('div');
+        row.className = 'entry-row-item' + (e.id === lastAddedEntryId ? ' entry-pop' : '');
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <div class="entry-val-pill ${z.cls}" style="font-size:22px;min-width:66px;">${e.value.toFixed(1)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:900;font-size:15px;">${ctx.icon} ${ctx.label}</div>
+              <div style="font-size:12.5px;color:var(--text-muted);font-weight:700;">🕒 ${e.timeStr} • ${z.label}${e.note ? ' — ' + escapeHtml(e.note) : ''}</div>
+            </div>
+          </div>
+          ${writerMode ? `
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="icon-small-btn" onclick="openDayModal('${todayKey}');startEditEntry('${e.id}')">✏️</button>
+              <button type="button" class="icon-small-btn" onclick="deleteEntry('${e.id}')">🗑️</button>
+            </div>
+          ` : ''}
+        `;
+        listEl.appendChild(row);
+      });
     }
 
     function renderHeaderElapsed() {
@@ -3223,13 +3850,15 @@
      ********************************************************************/
     function switchTab(tab) {
       activeTab = tab;
-      if (tab === 'home') clearIosAppBadge();
-      ['home', 'stats', 'profile'].forEach((t) => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      if (tab === 'today' || tab === 'calendar') clearIosAppBadge();
+      ['today', 'calendar', 'stats', 'profile'].forEach((t) => {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+        if (nav) nav.classList.toggle('active', t === tab);
       });
       renderAll();
-      if (tab === 'home' && isWriter() && entryInputMode === 'wheel') {
+      if ((tab === 'today' || tab === 'calendar') && isWriter() && (localPrefs.inputMode || 'wheel') === 'wheel') {
         syncWheelScrollPositions(false);
       }
     }
@@ -3488,6 +4117,28 @@
       if (metaBar) metaBar.content = themeObj.dark ? 'black-translucent' : 'default';
     }
 
+    function applyAppIcon() {
+      const style = localPrefs.iconStyle || 'auto';
+      let href = './icon-light-180.png';
+      if (style === 'dark') href = './icon-dark-180.png';
+      else if (style === 'sunrise') href = './icon-sunrise-180.png';
+      else if (style === 'auto') {
+        const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        href = isDark ? './icon-dark-180.png' : './icon-light-180.png';
+      }
+      const link = document.getElementById('appleTouchIcon');
+      if (link) link.href = href;
+      document.querySelectorAll('.app-brand-img').forEach((img) => { img.src = href; });
+    }
+
+    function setAppIconStyle(style) {
+      localPrefs.iconStyle = style;
+      saveToStorage();
+      applyAppIcon();
+      renderSettingsTab();
+      showToast('Иконка обновлена');
+    }
+
     function setTheme(themeId) {
       localPrefs.theme = themeId;
       saveToStorage();
@@ -3561,6 +4212,45 @@
         tGrid.appendChild(btn);
       });
 
+      // Иконки приложения
+      const iGrid = document.getElementById('iconChoicesGrid');
+      if (iGrid) {
+        const activeIcon = localPrefs.iconStyle || 'auto';
+        iGrid.innerHTML = '';
+        ICON_STYLES.forEach((ic) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'icon-choice-btn' + (activeIcon === ic.id ? ' active' : '');
+          btn.innerHTML = `<img src="${ic.preview}" alt="" class="icon-choice-img" /><span>${ic.name}</span>`;
+          btn.onclick = () => setAppIconStyle(ic.id);
+          iGrid.appendChild(btn);
+        });
+      }
+
+      // Настройки способа набора для Бабушки
+      const writerMode = isWriter();
+      const inputModeCard = document.getElementById('writerInputModeCard');
+      if (inputModeCard) {
+        inputModeCard.classList.toggle('hidden', !writerMode);
+        const curMode = localPrefs.inputMode || 'wheel';
+        inputModeCard.querySelectorAll('[data-imode]').forEach((btn) => {
+          const act = btn.dataset.imode === curMode;
+          btn.classList.toggle('active-role', act);
+          const bx = btn.querySelector('.tag-box');
+          if (bx) {
+            bx.textContent = act ? '✓' : '';
+            bx.style.background = act ? 'var(--accent)' : 'var(--card)';
+            bx.style.borderColor = act ? 'var(--accent)' : 'var(--card-border)';
+            bx.style.color = act ? '#fff' : 'inherit';
+          }
+        });
+        const pmBtn = document.getElementById('togglePlusMinusBtn');
+        const pmBox = document.getElementById('togglePlusMinusBox');
+        const pmOn = localPrefs.showPlusMinus !== false;
+        if (pmBtn) pmBtn.classList.toggle('active', pmOn);
+        if (pmBox) pmBox.textContent = pmOn ? '✓' : '';
+      }
+
       // Кнопки масштаба
       document.getElementById('scaleBtnNormal').style.borderColor = localPrefs.fontScale === 'normal' ? 'var(--accent)' : 'var(--card-border)';
       document.getElementById('scaleBtnLarge').style.borderColor = localPrefs.fontScale === 'large' ? 'var(--accent)' : 'var(--card-border)';
@@ -3588,7 +4278,6 @@
       });
 
       // Панель уведомлений
-      const writerMode = isWriter();
       const nTitle = document.getElementById('notifCardTitle');
       if (nTitle) nTitle.textContent = writerMode ? '🔔 Напоминания (через 12 часов)' : '🔔 Уведомления о записях';
       document.getElementById('notifWriterPanel').classList.toggle('hidden', !writerMode);
@@ -3783,7 +4472,8 @@
 
     function renderViewerNotifyControls(me) {
       const mode = (me && me.notifyMode) ? me.notifyMode : 'high_only';
-      const th = Number((me && me.notifyHighThreshold) || 8.5);
+      const thHigh = Number((me && me.notifyHighThreshold) || 8.5);
+      const thLow = Number((me && me.notifyLowThreshold) || 3.9);
       document.querySelectorAll('#notifViewerPanel [data-nmode]').forEach((btn) => {
         const active = btn.dataset.nmode === mode;
         btn.classList.toggle('active-role', active);
@@ -3798,11 +4488,15 @@
       const thWrap = document.getElementById('viewerThresholdWrap');
       if (thWrap) thWrap.classList.toggle('hidden', mode !== 'high_only');
       document.querySelectorAll('.thresh-btn').forEach((b) => {
-        const isSel = Math.abs(Number(b.dataset.th) - th) < 0.05;
+        const isSel = Math.abs(Number(b.dataset.th) - thHigh) < 0.05;
         b.style.borderColor = isSel ? 'var(--accent)' : 'var(--card-border)';
         b.style.background = isSel ? 'var(--accent-soft)' : 'var(--card-soft)';
         b.style.color = isSel ? 'var(--accent)' : 'var(--text)';
       });
+      const hiInp = document.getElementById('customHighThresholdInput');
+      if (hiInp && document.activeElement !== hiInp) hiInp.value = thHigh.toFixed(1);
+      const loInp = document.getElementById('customLowThresholdInput');
+      if (loInp && document.activeElement !== loInp) loInp.value = thLow.toFixed(1);
     }
 
     async function setViewerNotifyMode(mode) {
@@ -3825,13 +4519,49 @@
     async function setViewerHighThreshold(val) {
       const me = appState.profiles[localPrefs.myProfileId];
       if (!me || me.role === 'writer') return;
-      me.notifyHighThreshold = Number(val) || 8.5;
+      me.notifyHighThreshold = Math.max(5.0, Math.min(25.0, Math.round(Number(val || 8.5) * 10) / 10));
       me.updatedAt = Date.now();
       saveToStorage();
       renderViewerNotifyControls(me);
       updatePushStatusBox();
-      showToast(`Порог уведомления: ≥ ${me.notifyHighThreshold.toFixed(1)} ммоль/л`);
+      showToast(`Высокий порог: ≥ ${me.notifyHighThreshold.toFixed(1)} ммоль/л`);
       await pushToCloud();
+    }
+
+    async function adjustCustomThreshold(kind, delta) {
+      const me = appState.profiles[localPrefs.myProfileId];
+      if (!me || me.role === 'writer') return;
+      if (kind === 'high') {
+        const next = Math.max(5.0, Math.min(25.0, Math.round((Number(me.notifyHighThreshold || 8.5) + delta) * 10) / 10));
+        await setViewerHighThreshold(next);
+      } else {
+        const next = Math.max(2.0, Math.min(6.0, Math.round((Number(me.notifyLowThreshold || 3.9) + delta) * 10) / 10));
+        me.notifyLowThreshold = next;
+        me.updatedAt = Date.now();
+        saveToStorage();
+        renderViewerNotifyControls(me);
+        updatePushStatusBox();
+        showToast(`Низкий порог: ≤ ${next.toFixed(1)} ммоль/л`);
+        await pushToCloud();
+      }
+    }
+
+    async function onCustomThresholdInput(kind, raw) {
+      const num = parseFloat(String(raw || '').replace(',', '.'));
+      if (isNaN(num)) return;
+      if (kind === 'high') {
+        await setViewerHighThreshold(num);
+      } else {
+        const me = appState.profiles[localPrefs.myProfileId];
+        if (!me || me.role === 'writer') return;
+        me.notifyLowThreshold = Math.max(2.0, Math.min(6.0, Math.round(num * 10) / 10));
+        me.updatedAt = Date.now();
+        saveToStorage();
+        renderViewerNotifyControls(me);
+        updatePushStatusBox();
+        showToast(`Низкий порог: ≤ ${me.notifyLowThreshold.toFixed(1)} ммоль/л`);
+        await pushToCloud();
+      }
     }
 
     function updatePushStatusBox() {
@@ -3862,9 +4592,11 @@
       }
 
       const mode = me.notifyMode || 'high_only';
+      const hi = Number(me.notifyHighThreshold || 8.5).toFixed(1);
+      const lo = Number(me.notifyLowThreshold || 3.9).toFixed(1);
       const modeDesc = mode === 'all'
         ? 'Режим: при каждой записи'
-        : (mode === 'off' ? 'Режим: не беспокоить' : `Режим: высокий ≥ ${Number(me.notifyHighThreshold || 8.5).toFixed(1)} или < 3.9`);
+        : (mode === 'off' ? 'Режим: не беспокоить' : `Режим: высокий ≥ ${hi} или низкий ≤ ${lo}`);
       const gStatus = gSid
         ? `🟢 Напоминания Бабушке (12ч) активны`
         : `⚪ Бабушка ещё не включила 12ч напоминания`;
@@ -4035,8 +4767,9 @@
         if (!sid) continue;
 
         const highThreshold = Number(viewer.notifyHighThreshold || 8.5);
+        const lowThreshold = Number(viewer.notifyLowThreshold || 3.9);
         const isHigh = val >= highThreshold;
-        const isLow = val < 3.9;
+        const isLow = val <= lowThreshold;
         if (mode === 'high_only' && !isHigh && !isLow) continue;
 
         let title = `☀️ Сола • Новая запись: ${val.toFixed(1)}`;

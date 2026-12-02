@@ -148,6 +148,7 @@ function defaultState() {
         pushSid: '',
         notifyMode: 'high_only',
         notifyHighThreshold: 8.5,
+        notifyLowThreshold: 3.9,
         updatedAt: 0
       },
       mama: {
@@ -165,6 +166,7 @@ function defaultState() {
         pushSid: '',
         notifyMode: 'high_only',
         notifyHighThreshold: 8.5,
+        notifyLowThreshold: 3.9,
         updatedAt: 0
       }
     },
