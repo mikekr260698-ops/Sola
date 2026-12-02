@@ -12,10 +12,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Сола" />
   <meta name="theme-color" content="#faf6f0" />
-  <link rel="apple-touch-icon" sizes="180x180" media="(prefers-color-scheme: light)" href="./icon-light-180.png" />
-  <link rel="apple-touch-icon" sizes="180x180" media="(prefers-color-scheme: dark)" href="./icon-dark-180.png" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-light-180.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-dark-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-dark-192.png" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1994,7 +1992,7 @@
   <div id="loginOverlay" class="login-overlay hidden">
     <div class="login-card">
       <div style="display:flex;align-items:center;gap:12px;">
-        <img src="./icon-light-180.png" alt="Сола" class="app-brand-img" style="width:54px;height:54px;border-radius:16px;box-shadow:var(--shadow-sm);" />
+        <img src="./icon-dark-180.png" alt="Сола" class="app-brand-img" style="width:54px;height:54px;border-radius:16px;box-shadow:var(--shadow-sm);" />
         <div>
           <div style="font-family:'Nunito',sans-serif;font-size:25px;font-weight:900;line-height:1.05;">Сола</div>
           <div style="font-size:13px;color:var(--text-muted);font-weight:700;">Тестовый режим • Выберите роль для входа</div>
@@ -2045,7 +2043,7 @@
     <!-- TOP BAR -->
     <header class="top-bar">
       <button id="headerUserBtn" type="button" class="brand-wrap" onclick="openRoleSwitchModal()" style="background:none;border:none;color:inherit;text-align:left;cursor:pointer;" title="Быстро сменить роль">
-        <img src="./icon-light-180.png" alt="Сола" class="brand-icon app-brand-img" />
+        <img src="./icon-dark-180.png" alt="Сола" class="brand-icon app-brand-img" />
         <div class="brand-title-col">
           <div class="brand-title">Сола</div>
           <div class="brand-user">
@@ -2945,7 +2943,7 @@
       return {
         theme: 'cream',
         fontScale: slot === 'grandma' ? 'large' : 'normal',
-        iconStyle: 'auto',
+        iconStyle: 'dark',
         inputMode: 'wheel',
         showPlusMinus: true
       };
@@ -2990,7 +2988,7 @@
       fontScale: 'normal',
       inputMode: 'wheel',
       showPlusMinus: true,
-      iconStyle: 'auto'
+      iconStyle: 'dark'
     };
 
     const initNow = new Date();
@@ -5310,9 +5308,9 @@
     }
 
     function applyAppIcon() {
-      const style = getCurrentAccountPrefs().iconStyle || 'auto';
-      let href = './icon-light-180.png';
-      if (style === 'dark') href = './icon-dark-180.png';
+      const style = getCurrentAccountPrefs().iconStyle || 'dark';
+      let href = './icon-dark-180.png';
+      if (style === 'light') href = './icon-light-180.png';
       else if (style === 'sunrise') href = './icon-sunrise-180.png';
       else if (style === 'auto') {
         const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -5407,7 +5405,7 @@
       // Иконки приложения
       const iGrid = document.getElementById('iconChoicesGrid');
       if (iGrid) {
-        const activeIcon = prefs.iconStyle || 'auto';
+        const activeIcon = prefs.iconStyle || 'dark';
         iGrid.innerHTML = '';
         ICON_STYLES.forEach((ic) => {
           const btn = document.createElement('button');
