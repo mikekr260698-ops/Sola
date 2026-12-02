@@ -263,7 +263,7 @@
       display: flex;
       flex-direction: column;
       padding-top: calc(var(--safe-top) + 4px);
-      padding-bottom: calc(var(--safe-bottom) + 72px);
+      padding-bottom: calc(var(--safe-bottom) + 64px);
       padding-left: 10px;
       padding-right: 10px;
     }
@@ -390,7 +390,17 @@
     }
 
     /* ==================== SPLIT-SCREEN HOME & TODAY TABS ==================== */
-    #tab-today, #tab-calendar {
+    #tab-today {
+      height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 110px);
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    #tab-calendar {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -689,7 +699,60 @@
     }
 
     #tab-today {
-      --wheel-item-h: 58px;
+      --wheel-item-h: 52px;
+    }
+
+    /* Крупные центрированные цифры, когда кнопки + / - отключены */
+    .wheel-stage.no-pm,
+    .direct-input-stage.no-pm {
+      justify-content: center;
+    }
+
+    .wheel-stage.no-pm .wheel-drums-wrap {
+      max-width: 280px;
+    }
+
+    .wheel-stage.no-pm .wheel-column {
+      width: 112px;
+    }
+
+    .wheel-stage.no-pm .wheel-column.dec-col {
+      width: 78px;
+    }
+
+    #tab-today .wheel-stage.no-pm .wheel-item {
+      font-size: 64px;
+    }
+
+    #tab-calendar .wheel-stage.no-pm .wheel-item {
+      font-size: 54px;
+    }
+
+    .wheel-stage.no-pm .wheel-dot {
+      font-size: 56px;
+    }
+
+    .direct-input-stage.no-pm .giant-number-input {
+      width: 224px;
+      height: 84px;
+      font-size: 62px;
+    }
+
+    @keyframes tagsShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .tags-need-choice {
+      animation: tagsShake 0.45s ease;
+    }
+
+    .tags-need-choice .tag-check-btn {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
     .wheel-highlight-bar {
@@ -1376,22 +1439,26 @@
       font-weight: 600;
     }
 
-    /* ==================== BOTTOM NAVIGATION (4 TABS) ==================== */
+    /* ==================== BOTTOM NAVIGATION (4 TABS, DOCKED BOTTOM) ==================== */
     .tab-bar {
       position: fixed;
       left: 50%;
-      bottom: calc(var(--safe-bottom) + 8px);
+      bottom: 0;
       transform: translateX(-50%);
-      width: min(496px, calc(100% - 18px));
+      width: 100%;
+      max-width: 520px;
       background: var(--nav-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      box-shadow: var(--shadow);
+      border-top: 1px solid var(--card-border);
+      border-left: 1px solid var(--card-border);
+      border-right: 1px solid var(--card-border);
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 4px;
+      padding: 6px 8px calc(var(--safe-bottom) + 6px);
       z-index: 40;
     }
 
@@ -1657,11 +1724,21 @@
 
     /* TODAY LIST & SAVE SUCCESS ANIMATION */
     .today-list-scroll {
-      max-height: 205px;
+      flex: 1 1 0;
+      min-height: 0;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .viewer-entries-list {
+      display: flex;
+      flex-direction: column;
       gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -1872,13 +1949,13 @@
     <!-- ==================== TAB 1: СЕГОДНЯ (DEFAULT LARGE-FINGER VIEW) ==================== -->
     <section id="tab-today">
       <!-- UPPER HALF: TODAY'S DATE, CLOCK & ENTRIES LIST -->
-      <div class="card" style="padding:11px 12px;display:flex;flex-direction:column;gap:8px;">
-        <div class="entry-top-row" style="gap:6px;">
+      <div id="todayListCard" class="card" style="padding:10px 11px;display:flex;flex-direction:column;gap:7px;flex:1 1 0;min-height:110px;overflow:hidden;">
+        <div class="entry-top-row" style="gap:6px;flex-shrink:0;">
           <div>
-            <div id="todayDateHeading" style="font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;line-height:1.1;">Сегодня</div>
-            <div id="todayStatsSub" style="font-size:12px;font-weight:700;color:var(--text-muted);">Записей за сегодня: 0</div>
+            <div id="todayDateHeading" style="font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;line-height:1.1;">Сегодня</div>
+            <div id="todayStatsSub" style="font-size:11.5px;font-weight:700;color:var(--text-muted);">Записей за сегодня: 0</div>
           </div>
-          <label class="time-pill-wrap" title="Нажмите, чтобы изменить время" style="font-size:14px;padding:6px 12px;">
+          <label class="time-pill-wrap" title="Нажмите, чтобы изменить время" style="font-size:13.5px;padding:5px 11px;">
             <span>🕒</span>
             <span id="todayTimeDisplay" class="tabular">00:00</span>
             <input id="todayTimeInput" type="time" class="time-native-input" oninput="onManualTimeChanged(this.value)" />
@@ -1886,10 +1963,10 @@
         </div>
 
         <!-- VIEWER HERO ON TODAY TAB -->
-        <div id="todayViewerHero" class="viewer-hero hidden" style="padding:10px 12px;">
+        <div id="todayViewerHero" class="viewer-hero hidden" style="padding:9px 11px;flex-shrink:0;">
           <div>
             <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);">Последняя отметка</div>
-            <div id="todayViewerHeroVal" class="viewer-big-val" style="font-size:44px;">—</div>
+            <div id="todayViewerHeroVal" class="viewer-big-val" style="font-size:42px;">—</div>
           </div>
           <div class="viewer-meta">
             <span id="todayViewerHeroZone" class="zone-pill zone-ok">Нет данных</span>
@@ -1901,34 +1978,34 @@
       </div>
 
       <!-- LOWER HALF: EXTRA-LARGE QUICK ENTRY FOR GRANDMA ON TODAY TAB -->
-      <div id="todayWriterCard" class="card entry-card" style="padding:10px 11px;gap:7px;">
+      <div id="todayWriterCard" class="card entry-card" style="padding:9px 10px;gap:6px;flex:0 0 auto;">
         <div class="entry-top-row">
-          <span class="date-pill" style="font-size:13px;">Добавить на сегодня</span>
+          <span class="date-pill" style="font-size:12.5px;padding:4px 9px;">Добавить на сегодня</span>
           <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="todayModeBtn">🎡 Крутилка</button>
         </div>
 
         <!-- MODE A: WHEEL PICKER -->
-        <div id="todayWheelStage" class="wheel-stage" style="padding:4px 8px;">
-          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:26px;" onclick="stepEntryValue(-0.1)" aria-label="Уменьшить">−</button>
+        <div id="todayWheelStage" class="wheel-stage" style="padding:3px 8px;">
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:48px;height:48px;font-size:26px;" onclick="stepEntryValue(-0.1)" aria-label="Уменьшить">−</button>
           <div class="wheel-drums-wrap">
             <div class="wheel-highlight-bar"></div>
             <div id="todayWheelIntCol" class="wheel-column" aria-label="Целое"></div>
             <div class="wheel-dot">.</div>
             <div id="todayWheelDecCol" class="wheel-column dec-col" aria-label="Десятые"></div>
           </div>
-          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:26px;" onclick="stepEntryValue(0.1)" aria-label="Увеличить">+</button>
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:48px;height:48px;font-size:26px;" onclick="stepEntryValue(0.1)" aria-label="Увеличить">+</button>
         </div>
 
         <!-- MODE B: DIRECT KEYBOARD INPUT -->
-        <div id="todayKeyboardStage" class="direct-input-stage hidden">
-          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:24px;" onclick="stepEntryValue(-0.5)">−</button>
+        <div id="todayKeyboardStage" class="direct-input-stage hidden" style="min-height:112px;padding:10px;">
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:48px;height:48px;font-size:24px;" onclick="stepEntryValue(-0.5)">−</button>
           <input id="todayDirectInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" class="giant-number-input" oninput="onDirectInputChanged(this.value)" />
-          <button type="button" class="step-circle-btn plusminus-btn" style="width:50px;height:50px;font-size:24px;" onclick="stepEntryValue(0.5)">+</button>
+          <button type="button" class="step-circle-btn plusminus-btn" style="width:48px;height:48px;font-size:24px;" onclick="stepEntryValue(0.5)">+</button>
         </div>
 
         <!-- MODE C: BIG + / - BUTTONS -->
-        <div id="todayStepperStage" class="stepper-stage hidden">
-          <div id="todayStepperVal" class="stepper-readout">5.6</div>
+        <div id="todayStepperStage" class="stepper-stage hidden" style="padding:9px;">
+          <div id="todayStepperVal" class="stepper-readout" style="font-size:54px;">5.6</div>
           <div class="stepper-btns-grid">
             <button type="button" class="stepper-big-btn" onclick="stepEntryValue(-1)">−1</button>
             <button type="button" class="stepper-big-btn" onclick="stepEntryValue(-0.1)">−0.1</button>
@@ -1938,24 +2015,24 @@
         </div>
 
         <div class="status-strip">
-          <span id="todayZoneBadge" class="zone-pill zone-ok" style="font-size:13.5px;">🟢 В норме</span>
-          <span class="unit-label" style="font-size:13.5px;">ммоль/л</span>
+          <span id="todayZoneBadge" class="zone-pill zone-ok" style="font-size:13px;">👆 Выберите: до или после еды</span>
+          <span class="unit-label" style="font-size:13px;">ммоль/л</span>
         </div>
 
-        <div class="tags-grid" style="gap:7px;">
-          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="fasting" onclick="selectEntryContext('fasting')">
+        <div id="todayTagsGrid" class="tags-grid" style="gap:6px;">
+          <button type="button" class="tag-check-btn" style="min-height:41px;font-size:14px;" data-ctx="fasting" onclick="selectEntryContext('fasting')">
             <span>🌅 Натощак</span>
             <span class="tag-box"></span>
           </button>
-          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="before_meal" onclick="selectEntryContext('before_meal')">
+          <button type="button" class="tag-check-btn" style="min-height:41px;font-size:14px;" data-ctx="before_meal" onclick="selectEntryContext('before_meal')">
             <span>🍽️ До еды</span>
             <span class="tag-box"></span>
           </button>
-          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="after_meal" onclick="selectEntryContext('after_meal')">
+          <button type="button" class="tag-check-btn" style="min-height:41px;font-size:14px;" data-ctx="after_meal" onclick="selectEntryContext('after_meal')">
             <span>☕ После еды</span>
             <span class="tag-box"></span>
           </button>
-          <button type="button" class="tag-check-btn" style="min-height:44px;font-size:14.5px;" data-ctx="bedtime" onclick="selectEntryContext('bedtime')">
+          <button type="button" class="tag-check-btn" style="min-height:41px;font-size:14px;" data-ctx="bedtime" onclick="selectEntryContext('bedtime')">
             <span>🌙 Перед сном</span>
             <span class="tag-box"></span>
           </button>
@@ -1964,12 +2041,12 @@
         <input id="todayNoteInput" type="text" class="slim-note-input hidden" placeholder="Заметка (необязательно)..." />
 
         <div class="save-row">
-          <button id="todayToggleNoteBtn" type="button" class="note-toggle-btn" style="width:52px;height:52px;" onclick="toggleEntryNote('today')" title="Добавить заметку">📝</button>
-          <button id="todaySaveBtn" type="button" class="primary-cta" style="min-height:52px;font-size:18.5px;" onclick="saveNewEntry(true)">✓ Записать • 5.6</button>
+          <button id="todayToggleNoteBtn" type="button" class="note-toggle-btn" style="width:48px;height:48px;" onclick="toggleEntryNote('today')" title="Добавить заметку">📝</button>
+          <button id="todaySaveBtn" type="button" class="primary-cta" style="min-height:48px;font-size:18px;" onclick="saveNewEntry(true)">✓ Записать • 5.6</button>
         </div>
       </div>
 
-      <div id="todayViewerBanner" class="readonly-banner hidden">👁️ Режим просмотра семьи • Новые отметки добавляет Бабушка</div>
+      <div id="todayViewerBanner" class="readonly-banner hidden" style="flex-shrink:0;">👁️ Режим просмотра семьи • Новые отметки добавляет Бабушка</div>
     </section>
 
     <!-- ==================== TAB 2: КАЛЕНДАРЬ ==================== -->
@@ -2053,7 +2130,7 @@
         </div>
 
         <!-- 4 CHECKBOX / CONTEXT TAGS -->
-        <div class="tags-grid">
+        <div id="calTagsGrid" class="tags-grid">
           <button type="button" class="tag-check-btn" data-ctx="fasting" onclick="selectEntryContext('fasting')">
             <span>🌅 Натощак</span>
             <span class="tag-box"></span>
@@ -2095,7 +2172,6 @@
 
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div id="viewerDayTitle" style="font-weight:900;font-size:15px;">Записи выбранного дня</div>
-          <button type="button" class="chip-action neutral" onclick="openDayModal(selectedDateKey)">Подробнее</button>
         </div>
 
         <div id="viewerDayEntries" class="viewer-entries-list"></div>
@@ -2542,7 +2618,7 @@
     ];
 
     const WHEEL_PAIRS = [
-      { key: 'today', intId: 'todayWheelIntCol', decId: 'todayWheelDecCol', itemH: 58 },
+      { key: 'today', intId: 'todayWheelIntCol', decId: 'todayWheelDecCol', itemH: 52 },
       { key: 'calendar', intId: 'wheelIntCol', decId: 'wheelDecCol', itemH: 40 }
     ];
     const INT_MIN = 1;
@@ -2594,7 +2670,7 @@
     // Состояние быстрого ввода (колесо будильника / набор / +- кнопки)
     let entryInt = 5;
     let entryDec = 6;
-    let entryContext = suggestContextByHour(initNow.getHours());
+    let entryContext = ''; // Обязательный выбор чекбокса перед сохранением
     let entryTimeStr = formatHHMM(initNow);
     let entryTimeManual = false;
     let isProgrammaticScroll = false;
@@ -3224,8 +3300,11 @@
       if (ck) ck.classList.toggle('hidden', mode !== 'keyboard');
       if (cs) cs.classList.toggle('hidden', mode !== 'stepper');
 
-      // Plus/Minus side buttons visibility
+      // Plus/Minus side buttons visibility & centered large layout when hidden
       document.querySelectorAll('.plusminus-btn').forEach((b) => b.classList.toggle('hidden', !showPM));
+      [tw, tk, cw, ck].forEach((el) => {
+        if (el) el.classList.toggle('no-pm', !showPM);
+      });
 
       // Mode switch pill labels
       const modeLabels = { wheel: '🎡 Крутилка', keyboard: '⌨️ Набор', stepper: '🔢 Кнопки ±' };
@@ -3352,12 +3431,18 @@
 
     function updateEntryPreviewUI() {
       const val = getCurrentEntryFloat();
-      const zone = getZoneInfo(val, entryContext);
+      const hasCtx = !!entryContext;
+      const zone = getZoneInfo(val, entryContext || 'before_meal');
       ['entryZoneBadge', 'todayZoneBadge'].forEach((id) => {
         const badge = document.getElementById(id);
         if (badge) {
-          badge.className = `zone-pill ${zone.cls}`;
-          badge.textContent = `${zone.icon} ${zone.label}`;
+          if (!hasCtx) {
+            badge.className = 'zone-pill zone-warn';
+            badge.textContent = '👆 Выберите: до или после еды';
+          } else {
+            badge.className = `zone-pill ${zone.cls}`;
+            badge.textContent = `${zone.icon} ${zone.label}`;
+          }
         }
       });
       ['btnSaveEntry', 'todaySaveBtn'].forEach((id) => {
@@ -3415,6 +3500,18 @@
 
     async function saveNewEntry(forceToday) {
       if (!isWriter()) return;
+      if (!entryContext) {
+        const gridId = forceToday ? 'todayTagsGrid' : 'calTagsGrid';
+        const grid = document.getElementById(gridId);
+        if (grid) {
+          grid.classList.remove('tags-need-choice');
+          void grid.offsetWidth;
+          grid.classList.add('tags-need-choice');
+          setTimeout(() => grid.classList.remove('tags-need-choice'), 750);
+        }
+        showToast('Сначала отметьте: Натощак, До еды, После еды или Перед сном');
+        return;
+      }
       const nowD = new Date();
       const todayKey = makeDateKey(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
       const targetDateKey = forceToday ? todayKey : selectedDateKey;
@@ -3429,13 +3526,14 @@
       const id = 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const ts = combineDateTimeMs(targetDateKey, timeToUse);
 
+      const usedContext = entryContext;
       const newEntry = {
         id: id,
         dateKey: targetDateKey,
         timeStr: timeToUse,
         timestamp: ts,
         value: val,
-        context: entryContext,
+        context: usedContext,
         note: note,
         authorId: localPrefs.myProfileId || 'grandma',
         updatedAt: Date.now(),
@@ -3453,10 +3551,11 @@
         if (b) b.classList.remove('active');
       });
       entryTimeManual = false;
+      selectEntryContext('');
 
       saveToStorage();
       renderAll();
-      showSaveSuccessAnimation(val, entryContext, timeToUse);
+      showSaveSuccessAnimation(val, usedContext, timeToUse);
       notifyRelativesAboutEntry(newEntry);
       await pushToCloud();
     }
@@ -3633,7 +3732,7 @@
           selectedDateKey = dk;
           renderCalendar();
           renderLowerHalf();
-          if (wasSelected || (!isWriter() && dayEntries.length > 0)) {
+          if (isWriter() && wasSelected) {
             openDayModal(dk);
           }
         };
@@ -3642,7 +3741,10 @@
 
       const selCount = (byDay[selectedDateKey] || []).length;
       const openBtn = document.getElementById('btnOpenDaySheet');
-      if (openBtn) openBtn.textContent = `Записи (${selCount})`;
+      if (openBtn) {
+        openBtn.textContent = `Записи (${selCount})`;
+        openBtn.classList.toggle('hidden', !isWriter());
+      }
     }
 
     function renderLowerHalf() {
@@ -3689,7 +3791,7 @@
       if (dayEntries.length === 0) {
         listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13.5px;padding:12px;">В этот день записей пока нет</div>`;
       } else {
-        dayEntries.slice().reverse().slice(0, 4).forEach((e) => {
+        dayEntries.slice().reverse().forEach((e) => {
           const z = getZoneInfo(e.value, e.context);
           const ctx = CONTEXT_META[e.context] || CONTEXT_META.before_meal;
           const row = document.createElement('div');
