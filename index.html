@@ -2096,10 +2096,6 @@
 
       <!-- LOWER HALF: EXTRA-LARGE QUICK ENTRY FOR GRANDMA ON TODAY TAB -->
       <div id="todayWriterCard" class="card entry-card" style="padding:9px 10px;gap:6px;flex:0 0 auto;">
-        <div class="entry-top-row" style="gap:5px;">
-          <span class="date-pill" style="font-size:12.5px;padding:4px 9px;">Сахар сегодня</span>
-          <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="todayModeBtn">🎡 Крутилка</button>
-        </div>
 
         <!-- MODE A: WHEEL PICKER -->
         <div id="todayWheelStage" class="wheel-stage" style="padding:3px 8px;">
@@ -2198,10 +2194,6 @@
 
       <!-- LOWER HALF: LARGE INSULIN ENTRY FOR GRANDMA -->
       <div id="insWriterCard" class="card entry-card" style="padding:9px 10px;gap:6px;flex:0 0 auto;">
-        <div class="entry-top-row" style="gap:6px;">
-          <span class="date-pill" style="font-size:12.5px;padding:4px 9px;background:rgba(139,92,246,0.12);color:#7c3aed;">Доза на сегодня</span>
-          <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="insModeBtn">🎡 Крутилка</button>
-        </div>
 
         <!-- MODE A: WHEEL PICKER (UNITS 0..80) -->
         <div id="insWheelStage" class="wheel-stage" style="padding:3px 8px;">
@@ -2294,7 +2286,6 @@
               <input id="entryTimeInput" type="time" class="time-native-input" oninput="onManualTimeChanged(this.value)" />
             </label>
           </div>
-          <button id="btnToggleInputMode" type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()">⌨️ Набрать</button>
         </div>
 
         <div id="calGlucoseForm" style="display:flex;flex-direction:column;gap:7px;">
@@ -3022,6 +3013,17 @@
     let analyticsPeriod = '7';
     let selectedChartIndex = -1;
     let lastPushError = '';
+    let shouldAutoScrollToday = true;
+    let shouldAutoScrollInsulin = true;
+
+    function scrollListToBottom(id) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const el = document.getElementById(id);
+          if (el) el.scrollTop = el.scrollHeight;
+        });
+      });
+    }
 
     /********************************************************************
      * ИНИЦИАЛИЗАЦИЯ
@@ -3111,6 +3113,19 @@
           }
         }, 80);
       });
+
+      const todayListEl = document.getElementById('todayEntriesList');
+      if (todayListEl) {
+        todayListEl.addEventListener('scroll', () => {
+          shouldAutoScrollToday = (todayListEl.scrollHeight - todayListEl.scrollTop - todayListEl.clientHeight) < 24;
+        }, { passive: true });
+      }
+      const insListEl = document.getElementById('todayInsulinList');
+      if (insListEl) {
+        insListEl.addEventListener('scroll', () => {
+          shouldAutoScrollInsulin = (insListEl.scrollHeight - insListEl.scrollTop - insListEl.clientHeight) < 24;
+        }, { passive: true });
+      }
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -3444,6 +3459,8 @@
       applyThemeAndScale();
       applyAppIcon();
       updateAuthOverlay();
+      shouldAutoScrollToday = true;
+      shouldAutoScrollInsulin = true;
       switchTab('today');
       closeRoleSwitchModal();
       const profile = appState.profiles[slot];
@@ -3998,6 +4015,8 @@
       selectInsulinType('');
 
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       showInsulinSaveSuccessAnimation(units, usedDrug, timeToUse);
       notifyRelativesAboutEntry(newEntry);
@@ -4122,15 +4141,6 @@
       [tw, tk, cw, ck, iw, ik, ciw, cik].forEach((el) => {
         if (el) el.classList.toggle('no-pm', !showPM);
       });
-
-      // Mode switch pill labels
-      const modeLabels = { wheel: '🎡 Крутилка', keyboard: '⌨️ Набор', stepper: '🔢 Кнопки ±' };
-      const tBtn = document.getElementById('todayModeBtn');
-      const cBtn = document.getElementById('btnToggleInputMode');
-      const iBtn = document.getElementById('insModeBtn');
-      if (tBtn) tBtn.textContent = modeLabels[mode] || '🎡 Крутилка';
-      if (cBtn) cBtn.textContent = modeLabels[mode] || '🎡 Крутилка';
-      if (iBtn) iBtn.textContent = modeLabels[mode] || '🎡 Крутилка';
 
       // Sync numeric displays
       const tInp = document.getElementById('todayDirectInput');
@@ -4414,6 +4424,8 @@
       selectEntryContext('');
 
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       showSaveSuccessAnimation(val, usedContext, timeToUse);
       notifyRelativesAboutEntry(newEntry);
@@ -4547,6 +4559,7 @@
 
       const listEl = document.getElementById('todayEntriesList');
       if (!listEl) return;
+      const prevTop = listEl.scrollTop;
       listEl.innerHTML = '';
 
       if (todayMixed.length === 0) {
@@ -4554,12 +4567,17 @@
         return;
       }
 
-      todayMixed.slice().reverse().forEach((e) => {
+      todayMixed.forEach((e) => {
         const row = document.createElement('div');
         row.className = 'entry-row-item' + (e.id === lastAddedEntryId ? ' entry-pop' : '');
         row.innerHTML = buildEntryRowHtml(e, writerMode, todayKey);
         listEl.appendChild(row);
       });
+      if (shouldAutoScrollToday) {
+        scrollListToBottom('todayEntriesList');
+      } else {
+        listEl.scrollTop = prevTop;
+      }
     }
 
     function renderInsulinTab() {
@@ -4608,6 +4626,7 @@
 
       const listEl = document.getElementById('todayInsulinList');
       if (!listEl) return;
+      const prevTop = listEl.scrollTop;
       listEl.innerHTML = '';
 
       if (todayIns.length === 0) {
@@ -4615,12 +4634,17 @@
         return;
       }
 
-      todayIns.slice().reverse().forEach((e) => {
+      todayIns.forEach((e) => {
         const row = document.createElement('div');
         row.className = 'entry-row-item' + (e.id === lastAddedEntryId ? ' entry-pop' : '');
         row.innerHTML = buildEntryRowHtml(e, writerMode, todayKey);
         listEl.appendChild(row);
       });
+      if (shouldAutoScrollInsulin) {
+        scrollListToBottom('todayInsulinList');
+      } else {
+        listEl.scrollTop = prevTop;
+      }
     }
 
     function renderHeaderElapsed() {
@@ -4782,12 +4806,13 @@
       if (dayEntries.length === 0) {
         listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13.5px;padding:12px;">В этот день записей пока нет</div>`;
       } else {
-        dayEntries.slice().reverse().forEach((e) => {
+        dayEntries.forEach((e) => {
           const row = document.createElement('div');
           row.className = 'entry-row-item';
           row.innerHTML = buildEntryRowHtml(e, false, null);
           listEl.appendChild(row);
         });
+        scrollListToBottom('viewerDayEntries');
       }
     }
 
@@ -4817,6 +4842,7 @@
       document.getElementById('dayEditBox').classList.add('hidden');
       renderDayModalContent();
       document.getElementById('dayModalBackdrop').classList.add('open');
+      scrollListToBottom('dayModalList');
     }
 
     function closeDayModal() {
@@ -4853,7 +4879,7 @@
 
       const canEdit = isWriter();
       listEl.innerHTML = '';
-      entries.slice().reverse().forEach((e) => {
+      entries.forEach((e) => {
         const row = document.createElement('div');
         row.className = 'entry-row-item';
         row.innerHTML = buildEntryRowHtml(e, canEdit, null);
@@ -4945,6 +4971,8 @@
 
       cancelEditEntry();
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       renderDayModalContent();
       showToast('Запись обновлена!');
@@ -4961,6 +4989,8 @@
         updatedAt: Date.now()
       };
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       renderDayModalContent();
       showToast('Запись удалена');
@@ -4972,6 +5002,8 @@
      ********************************************************************/
     function switchTab(tab) {
       activeTab = tab;
+      if (tab === 'today') shouldAutoScrollToday = true;
+      if (tab === 'insulin') shouldAutoScrollInsulin = true;
       if (tab === 'today' || tab === 'insulin' || tab === 'calendar') clearIosAppBadge();
       ['today', 'insulin', 'calendar', 'stats', 'profile'].forEach((t) => {
         const sec = document.getElementById(`tab-${t}`);
@@ -5568,6 +5600,8 @@
       appState.settings.updatedAt = Date.now();
       inp.value = '';
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       showToast(`Добавлен: ${name}`);
       await pushToCloud();
@@ -5587,6 +5621,8 @@
       }
       appState.settings.updatedAt = Date.now();
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       showToast(`Удалён: ${name}`);
       await pushToCloud();
@@ -5631,6 +5667,8 @@
       if (relSel && me.role !== 'writer') me.relation = relSel.value;
       me.updatedAt = Date.now();
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       showToast('Профиль сохранён!');
       await pushToCloud();
@@ -5642,6 +5680,8 @@
       me.avatar = '';
       me.updatedAt = Date.now();
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       await pushToCloud();
     }
@@ -5775,6 +5815,8 @@
       me.updatedAt = Date.now();
       closeCropModal();
       saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
       renderAll();
       await pushToCloud();
     }
