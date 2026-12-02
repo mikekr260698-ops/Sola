@@ -2718,6 +2718,13 @@
         </div>
       </div>
 
+      <!-- 30-DAY TRASH CARD -->
+      <div id="trashSettingsCard" class="card settings-card">
+        <div class="card-title">🗑️ Корзина (30 дней)</div>
+        <div id="trashCountDesc" style="font-size:13.5px;color:var(--text-muted);font-weight:700;">В корзине пусто • удалённые записи хранятся 30 дней</div>
+        <button id="btnOpenTrashModal" type="button" class="secondary-btn" onclick="openTrashModal()">🗑️ Открыть корзину (0)</button>
+      </div>
+
       <!-- THEMES, ICON & FONT SCALE -->
       <div class="card settings-card">
         <div class="card-title">🎨 Оформление, иконка и крупность</div>
@@ -2907,12 +2914,51 @@
     </div>
   </div>
 
+  <!-- ==================== DELETE CONFIRMATION MODAL ==================== -->
+  <div id="deleteConfirmBackdrop" class="modal-backdrop" style="z-index:95;" onclick="if(event.target===this)closeDeleteConfirm()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;">Удалить эту запись?</div>
+          <div style="font-size:12.5px;color:var(--text-muted);font-weight:700;">Она переместится в Корзину на 30 дней</div>
+        </div>
+        <button type="button" class="sheet-close" onclick="closeDeleteConfirm()">✕</button>
+      </div>
+      <div id="deleteConfirmPreview" class="status-box" style="font-size:14.5px;font-weight:800;"></div>
+      <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;line-height:1.4;">
+        Если удалили случайно, запись можно восстановить в течение 30 дней: <strong>Настройки → Корзина</strong>.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnCancelDeleteConfirm" type="button" class="secondary-btn" onclick="closeDeleteConfirm()">Отмена</button>
+        <button id="btnConfirmDeleteEntry" type="button" class="primary-cta" style="min-height:46px;font-size:16px;background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 6px 16px rgba(239,68,68,0.28);" onclick="confirmDeleteEntry()">🗑️ Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 30-DAY TRASH MODAL ==================== -->
+  <div id="trashModalBackdrop" class="modal-backdrop" style="z-index:85;" onclick="if(event.target===this)closeTrashModal()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;">🗑️ Корзина</div>
+          <div style="font-size:12.5px;color:var(--text-muted);font-weight:700;">Удалённые записи хранятся 30 дней</div>
+        </div>
+        <button type="button" class="sheet-close" onclick="closeTrashModal()">✕</button>
+      </div>
+      <div id="trashModalList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button id="btnEmptyTrash" type="button" class="secondary-btn hidden" style="color:var(--zone-high-fg);" onclick="emptyTrash()">Очистить корзину</button>
+    </div>
+  </div>
+
   <script>
     /********************************************************************
      * КОНСТАНТЫ И НАСТРОЙКИ СОЛЫ
      ********************************************************************/
     const STORAGE_KEY = 'sola_care_state_v1';
     const PREFS_KEY = 'sola_care_prefs_v1';
+    const TRASH_RETENTION_MS = 30 * 86400000;
 
     // После развёртывания google-drive-backend.gs вставьте URL сюда (или через Настройки в приложении):
     const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwoMBTxeYHzqr8fM2m0CnFlxNak_gfUi0cTM8cWVGwVH6jhQC1GZU9O-2Q2szuS8B94/exec';
@@ -3053,6 +3099,7 @@
     // Состояние модалок
     let modalDateKey = selectedDateKey;
     let editingEntryId = null;
+    let pendingDeleteId = null;
     let analyticsPeriod = '7';
     let selectedChartIndex = -1;
     let lastPushError = '';
@@ -3622,6 +3669,47 @@
         appState.settings.eveningInsulinReminder || {}
       );
       appState.updatedAt = Math.max(Number(appState.updatedAt || 0), Number(remote.updatedAt || 0));
+      purgeExpiredTrash();
+    }
+
+    function purgeExpiredTrash() {
+      const nowMs = Date.now();
+      const entries = appState.entries || {};
+      let changed = false;
+      Object.keys(entries).forEach((id) => {
+        const e = entries[id];
+        if (!e || !e.deleted || e.purged) return;
+        const delTs = Number(e.deletedAt || e.updatedAt || 0);
+        if (delTs > 0 && (nowMs - delTs) >= TRASH_RETENTION_MS) {
+          entries[id] = {
+            id: id,
+            deleted: true,
+            purged: true,
+            updatedAt: e.updatedAt || nowMs
+          };
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    function getTrashEntries() {
+      const nowMs = Date.now();
+      const entries = appState.entries || {};
+      const list = [];
+      Object.keys(entries).forEach((id) => {
+        const e = entries[id];
+        if (!e || !e.deleted || e.purged || !e.dateKey) return;
+        const hasVal = isInsulinEntry(e)
+          ? (Number(e.units !== undefined ? e.units : e.value) > 0)
+          : (typeof e.value === 'number' && !isNaN(e.value));
+        if (!hasVal) return;
+        const delTs = Number(e.deletedAt || e.updatedAt || nowMs);
+        if ((nowMs - delTs) >= TRASH_RETENTION_MS) return;
+        list.push(e);
+      });
+      list.sort((a, b) => Number(b.deletedAt || b.updatedAt || 0) - Number(a.deletedAt || a.updatedAt || 0));
+      return list;
     }
 
     async function pullFromCloud(showFeedback) {
@@ -5031,21 +5119,185 @@
       await pushToCloud();
     }
 
-    async function deleteEntry(id) {
+    function deleteEntry(id) {
+      if (!isWriter()) return;
+      const e = appState.entries[id];
+      if (!e || e.deleted) return;
+      pendingDeleteId = id;
+      const prevEl = document.getElementById('deleteConfirmPreview');
+      if (prevEl) {
+        if (isInsulinEntry(e)) {
+          const u = getEntryInsulinUnits(e);
+          prevEl.innerHTML = `💉 <span style="color:#7c3aed;">${u} ед.</span> • ${escapeHtml(e.insulinName || 'Инсулин')}<br><span style="font-size:12.5px;color:var(--text-muted);font-weight:700;">${formatShortDate(e.dateKey)}, 🕒 ${e.timeStr}${e.note ? ' — ' + escapeHtml(e.note) : ''}</span>`;
+        } else {
+          const z = getZoneInfo(e.value, e.context);
+          const ctx = CONTEXT_META[e.context] || CONTEXT_META.before_meal;
+          prevEl.innerHTML = `<span style="color:${z.color};font-size:18px;">${formatGlucoseVal(e.value)} ммоль/л</span> • ${ctx.icon} ${ctx.label}<br><span style="font-size:12.5px;color:var(--text-muted);font-weight:700;">${formatShortDate(e.dateKey)}, 🕒 ${e.timeStr} • ${z.label}${e.note ? ' — ' + escapeHtml(e.note) : ''}</span>`;
+        }
+      }
+      const bd = document.getElementById('deleteConfirmBackdrop');
+      if (bd) bd.classList.add('open');
+    }
+
+    function closeDeleteConfirm() {
+      pendingDeleteId = null;
+      const bd = document.getElementById('deleteConfirmBackdrop');
+      if (bd) bd.classList.remove('open');
+    }
+
+    async function confirmDeleteEntry() {
+      if (!isWriter() || !pendingDeleteId) {
+        closeDeleteConfirm();
+        return;
+      }
+      const id = pendingDeleteId;
+      const e = appState.entries[id];
+      closeDeleteConfirm();
+      if (!e || e.deleted) return;
+      const nowMs = Date.now();
+      appState.entries[id] = Object.assign({}, e, {
+        id: id,
+        deleted: true,
+        deletedAt: nowMs,
+        purged: false,
+        updatedAt: nowMs
+      });
+      saveToStorage();
+      renderAll();
+      renderDayModalContent();
+      if (document.getElementById('trashModalBackdrop')?.classList.contains('open')) {
+        renderTrashModal();
+      }
+      showToast('Запись перенесена в Корзину (на 30 дней)');
+      await pushToCloud();
+    }
+
+    function openTrashModal() {
+      purgeExpiredTrash();
+      renderTrashModal();
+      const bd = document.getElementById('trashModalBackdrop');
+      if (bd) bd.classList.add('open');
+    }
+
+    function closeTrashModal() {
+      const bd = document.getElementById('trashModalBackdrop');
+      if (bd) bd.classList.remove('open');
+    }
+
+    function renderTrashModal() {
+      const listEl = document.getElementById('trashModalList');
+      const emptyBtn = document.getElementById('btnEmptyTrash');
+      if (!listEl) return;
+      const items = getTrashEntries();
+      const canEdit = isWriter();
+      listEl.innerHTML = '';
+
+      if (emptyBtn) {
+        emptyBtn.classList.toggle('hidden', !canEdit || items.length === 0);
+      }
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="status-box" style="text-align:center;color:var(--text-muted);">Корзина пуста</div>`;
+        return;
+      }
+
+      const nowMs = Date.now();
+      items.forEach((e) => {
+        const delTs = Number(e.deletedAt || e.updatedAt || nowMs);
+        const daysLeft = Math.max(1, Math.ceil((TRASH_RETENTION_MS - Math.max(0, nowMs - delTs)) / 86400000));
+        const row = document.createElement('div');
+        row.className = 'entry-row-item';
+
+        let leftHtml = '';
+        if (isInsulinEntry(e)) {
+          const u = getEntryInsulinUnits(e);
+          const drug = escapeHtml(e.insulinName || 'Инсулин');
+          leftHtml = `
+            <div class="entry-val-pill ins-pill" style="font-size:17px;min-width:62px;">${u} ед.</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:900;font-size:14.5px;">💉 ${drug}</div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">${formatShortDate(e.dateKey)}, 🕒 ${e.timeStr} • осталось ${daysLeft} дн.</div>
+            </div>
+          `;
+        } else {
+          const z = getZoneInfo(e.value, e.context);
+          const ctx = CONTEXT_META[e.context] || CONTEXT_META.before_meal;
+          leftHtml = `
+            <div class="entry-val-pill ${z.cls}" style="font-size:20px;min-width:62px;">${formatGlucoseVal(e.value)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:900;font-size:14.5px;">${ctx.icon} ${ctx.label}</div>
+              <div style="font-size:12px;color:var(--text-muted);font-weight:700;">${formatShortDate(e.dateKey)}, 🕒 ${e.timeStr} • осталось ${daysLeft} дн.</div>
+            </div>
+          `;
+        }
+
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            ${leftHtml}
+          </div>
+          ${canEdit ? `
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="icon-small-btn" onclick="restoreFromTrash('${e.id}')" title="Восстановить">↩️ Вернуть</button>
+              <button type="button" class="icon-small-btn" onclick="permanentlyDeleteEntry('${e.id}')" title="Удалить навсегда">✕</button>
+            </div>
+          ` : ''}
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    async function restoreFromTrash(id) {
+      if (!isWriter()) return;
+      const e = appState.entries[id];
+      if (!e || !e.deleted || e.purged) return;
+      e.deleted = false;
+      e.purged = false;
+      delete e.deletedAt;
+      e.updatedAt = Date.now();
+      saveToStorage();
+      shouldAutoScrollInsulin = true;
+      shouldAutoScrollToday = true;
+      renderAll();
+      renderDayModalContent();
+      renderTrashModal();
+      showToast('Запись восстановлена!');
+      await pushToCloud();
+    }
+
+    async function permanentlyDeleteEntry(id) {
       if (!isWriter()) return;
       const e = appState.entries[id];
       if (!e) return;
       appState.entries[id] = {
         id: id,
         deleted: true,
+        purged: true,
         updatedAt: Date.now()
       };
       saveToStorage();
-      shouldAutoScrollInsulin = true;
-      shouldAutoScrollToday = true;
       renderAll();
-      renderDayModalContent();
-      showToast('Запись удалена');
+      renderTrashModal();
+      showToast('Удалено навсегда');
+      await pushToCloud();
+    }
+
+    async function emptyTrash() {
+      if (!isWriter()) return;
+      const items = getTrashEntries();
+      if (!items.length) return;
+      const nowMs = Date.now();
+      items.forEach((e) => {
+        appState.entries[e.id] = {
+          id: e.id,
+          deleted: true,
+          purged: true,
+          updatedAt: nowMs
+        };
+      });
+      saveToStorage();
+      renderAll();
+      renderTrashModal();
+      showToast('Корзина очищена');
       await pushToCloud();
     }
 
@@ -5531,6 +5783,18 @@
       }
 
       renderInsulinSettingsCard(writerMode);
+
+      const trashItems = getTrashEntries();
+      const trashDesc = document.getElementById('trashCountDesc');
+      const trashBtn = document.getElementById('btnOpenTrashModal');
+      if (trashDesc) {
+        trashDesc.textContent = trashItems.length
+          ? `Записей в корзине: ${trashItems.length} • хранятся 30 дней`
+          : 'В корзине пусто • удалённые записи хранятся 30 дней';
+      }
+      if (trashBtn) {
+        trashBtn.textContent = `🗑️ Открыть корзину (${trashItems.length})`;
+      }
 
       // Кнопки масштаба
       document.getElementById('scaleBtnNormal').style.borderColor = prefs.fontScale === 'normal' ? 'var(--accent)' : 'var(--card-border)';
