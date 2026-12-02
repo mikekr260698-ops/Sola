@@ -9,7 +9,7 @@
   <!-- PWA & iPhone Home Screen -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Сола" />
   <meta name="theme-color" content="#faf6f0" />
   <link rel="apple-touch-icon" sizes="180x180" media="(prefers-color-scheme: light)" href="./icon-light-180.png" />
@@ -227,10 +227,9 @@
     }
 
     html, body {
-      height: 100%;
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       touch-action: pan-y;
       background-color: var(--bg);
       color: var(--text);
@@ -242,6 +241,8 @@
     }
 
     body {
+      min-height: 100vh;
+      min-height: 100dvh;
       background-image: var(--bg-glow);
       background-attachment: fixed;
     }
@@ -259,11 +260,11 @@
       max-width: 520px;
       margin: 0 auto;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow-x: clip;
       display: flex;
       flex-direction: column;
       padding-top: calc(var(--safe-top) + 4px);
-      padding-bottom: calc(var(--safe-bottom) + 64px);
+      padding-bottom: calc(max(6px, env(safe-area-inset-bottom, 0px) - 16px) + 56px);
       padding-left: 10px;
       padding-right: 10px;
     }
@@ -392,7 +393,7 @@
     /* ==================== SPLIT-SCREEN HOME, INSULIN & TODAY TABS ==================== */
     #tab-today,
     #tab-insulin {
-      height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 110px);
+      height: calc(100dvh - var(--safe-top) - max(6px, env(safe-area-inset-bottom, 0px) - 16px) - 96px);
       min-height: 0;
       overflow: hidden;
       display: flex;
@@ -1555,9 +1556,10 @@
     /* ==================== BOTTOM NAVIGATION (5 TABS, DOCKED BOTTOM) ==================== */
     .tab-bar {
       position: fixed;
-      left: 50%;
+      left: 0;
+      right: 0;
       bottom: 0;
-      transform: translateX(-50%);
+      margin: 0 auto;
       width: 100%;
       max-width: 520px;
       background: var(--nav-bg);
@@ -1571,7 +1573,7 @@
       box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(var(--safe-bottom) + 6px);
+      padding: 5px 4px max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px));
       z-index: 40;
     }
 
@@ -1584,7 +1586,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 6px 1px;
+      padding: 5px 1px;
       border-radius: 14px;
       font-size: 10px;
       font-weight: 800;
@@ -2098,10 +2100,7 @@
       <div id="todayWriterCard" class="card entry-card" style="padding:9px 10px;gap:6px;flex:0 0 auto;">
         <div class="entry-top-row" style="gap:5px;">
           <span class="date-pill" style="font-size:12.5px;padding:4px 9px;">Сахар сегодня</span>
-          <div style="display:flex;align-items:center;gap:5px;">
-            <button type="button" class="chip-action" style="background:rgba(139,92,246,0.12);color:#7c3aed;border-color:rgba(139,92,246,0.28);padding:5px 9px;" onclick="switchTab('insulin')">+ 💉 Инсулин</button>
-            <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="todayModeBtn">🎡 Крутилка</button>
-          </div>
+          <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="todayModeBtn">🎡 Крутилка</button>
         </div>
 
         <!-- MODE A: WHEEL PICKER -->
@@ -2206,12 +2205,12 @@
           <button type="button" class="mode-switch-btn" onclick="cycleEntryInputMode()" id="insModeBtn">🎡 Крутилка</button>
         </div>
 
-        <!-- MODE A: WHEEL PICKER (UNITS 1..80) -->
+        <!-- MODE A: WHEEL PICKER (UNITS 0..80) -->
         <div id="insWheelStage" class="wheel-stage" style="padding:3px 8px;">
           <button type="button" class="step-circle-btn plusminus-btn" style="width:48px;height:48px;font-size:26px;" onclick="stepInsulinValue(-1)" aria-label="Уменьшить">−</button>
           <div class="wheel-drums-wrap">
             <div class="wheel-highlight-bar" style="border-color:rgba(139,92,246,0.35);background:rgba(139,92,246,0.10);"></div>
-            <div id="insWheelIntCol" class="wheel-column" style="width:110px;" aria-label="Единицы инсулина"></div>
+            <div id="insWheelIntCol" class="wheel-column" style="width:120px;" aria-label="Единицы инсулина"></div>
             <div class="ins-unit-suffix">ед.</div>
           </div>
           <button type="button" class="step-circle-btn plusminus-btn" style="width:48px;height:48px;font-size:26px;" onclick="stepInsulinValue(1)" aria-label="Увеличить">+</button>
@@ -2226,7 +2225,7 @@
 
         <!-- MODE C: BIG + / - BUTTONS -->
         <div id="insStepperStage" class="stepper-stage hidden" style="padding:9px;">
-          <div id="insStepperVal" class="stepper-readout" style="font-size:54px;color:#7c3aed;">10 ед.</div>
+          <div id="insStepperVal" class="stepper-readout" style="font-size:54px;color:#7c3aed;">0 ед.</div>
           <div class="stepper-btns-grid">
             <button type="button" class="stepper-big-btn" onclick="stepInsulinValue(-5)">−5</button>
             <button type="button" class="stepper-big-btn" onclick="stepInsulinValue(-1)">−1</button>
@@ -2246,7 +2245,7 @@
 
         <div class="save-row">
           <button id="insToggleNoteBtn" type="button" class="note-toggle-btn" style="width:48px;height:48px;" onclick="toggleEntryNote('insulin')" title="Добавить заметку">📝</button>
-          <button id="insSaveBtn" type="button" class="primary-cta ins-cta" style="min-height:48px;font-size:18px;" onclick="saveInsulinEntry(true)">💉 Записать • 10 ед.</button>
+          <button id="insSaveBtn" type="button" class="primary-cta ins-cta" style="min-height:48px;font-size:18px;" onclick="saveInsulinEntry(true)">💉 Записать • 0 ед.</button>
         </div>
       </div>
 
@@ -2372,7 +2371,7 @@
             <button type="button" class="step-circle-btn plusminus-btn" onclick="stepInsulinValue(-1)" aria-label="Уменьшить">−</button>
             <div class="wheel-drums-wrap">
               <div class="wheel-highlight-bar" style="border-color:rgba(139,92,246,0.35);background:rgba(139,92,246,0.10);"></div>
-              <div id="calInsWheelIntCol" class="wheel-column" style="width:100px;" aria-label="Единицы инсулина"></div>
+              <div id="calInsWheelIntCol" class="wheel-column" style="width:120px;" aria-label="Единицы инсулина"></div>
               <div class="ins-unit-suffix">ед.</div>
             </div>
             <button type="button" class="step-circle-btn plusminus-btn" onclick="stepInsulinValue(1)" aria-label="Увеличить">+</button>
@@ -2385,7 +2384,7 @@
           </div>
 
           <div id="calInsStepperStage" class="stepper-stage hidden">
-            <div id="calInsStepperVal" class="stepper-readout" style="font-size:50px;color:#7c3aed;">10 ед.</div>
+            <div id="calInsStepperVal" class="stepper-readout" style="font-size:50px;color:#7c3aed;">0 ед.</div>
             <div class="stepper-btns-grid">
               <button type="button" class="stepper-big-btn" onclick="stepInsulinValue(-5)">−5</button>
               <button type="button" class="stepper-big-btn" onclick="stepInsulinValue(-1)">−1</button>
@@ -2405,7 +2404,7 @@
 
           <div class="save-row">
             <button id="calInsToggleNoteBtn" type="button" class="note-toggle-btn" onclick="toggleEntryNote('cal_ins')" title="Добавить заметку">📝</button>
-            <button id="calInsSaveBtn" type="button" class="primary-cta ins-cta" onclick="saveInsulinEntry(false)">💉 Записать • 10 ед.</button>
+            <button id="calInsSaveBtn" type="button" class="primary-cta ins-cta" onclick="saveInsulinEntry(false)">💉 Записать • 0 ед.</button>
           </div>
         </div>
       </section>
@@ -2939,15 +2938,25 @@
       { key: 'insulin', intId: 'insWheelIntCol', itemH: 52 },
       { key: 'cal_ins', intId: 'calInsWheelIntCol', itemH: 40 }
     ];
-    const INS_MIN = 1;
+    const INS_MIN = 0;
     const INS_MAX = 80;
+
+    function getDefaultAccountPrefs(slot) {
+      return {
+        theme: 'cream',
+        fontScale: slot === 'grandma' ? 'large' : 'normal',
+        iconStyle: 'auto',
+        inputMode: 'wheel',
+        showPlusMinus: true
+      };
+    }
 
     function createDefaultState() {
       return {
         profiles: {
-          grandma: { id: 'grandma', role: 'writer', relation: 'Главный дневник', name: 'Бабушка', username: 'babushka', email: '', googleSub: '', passHash: '', registered: true, color: '#d97706', avatar: '', pushSid: '', updatedAt: 0 },
-          mihail: { id: 'mihail', role: 'viewer', relation: 'Внук', name: 'Михаил', username: 'mihail', email: '', googleSub: '', passHash: '', registered: true, color: '#2563eb', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, notifyLowThreshold: 3.9, updatedAt: 0 },
-          mama: { id: 'mama', role: 'viewer', relation: 'Дочь', name: 'Мама', username: 'mama', email: '', googleSub: '', passHash: '', registered: true, color: '#d65a7b', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, notifyLowThreshold: 3.9, updatedAt: 0 }
+          grandma: { id: 'grandma', role: 'writer', relation: 'Главный дневник', name: 'Бабушка', username: 'babushka', email: '', googleSub: '', passHash: '', registered: true, color: '#d97706', avatar: '', pushSid: '', prefs: getDefaultAccountPrefs('grandma'), updatedAt: 0 },
+          mihail: { id: 'mihail', role: 'viewer', relation: 'Внук', name: 'Михаил', username: 'mihail', email: '', googleSub: '', passHash: '', registered: true, color: '#2563eb', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, notifyLowThreshold: 3.9, prefs: getDefaultAccountPrefs('mihail'), updatedAt: 0 },
+          mama: { id: 'mama', role: 'viewer', relation: 'Дочь', name: 'Мама', username: 'mama', email: '', googleSub: '', passHash: '', registered: true, color: '#d65a7b', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, notifyLowThreshold: 3.9, prefs: getDefaultAccountPrefs('mama'), updatedAt: 0 }
         },
         entries: {},
         settings: {
@@ -3003,7 +3012,8 @@
 
     // Состояние ввода инсулина
     let calEntryKind = 'glucose'; // 'glucose' | 'insulin'
-    let insulinUnits = 10;
+    let insulinUnits = 0;
+    let insulinUnitsUserTouched = false;
     let selectedInsulinName = ''; // Обязательный выбор препарата перед сохранением
     let insTimeStr = formatHHMM(initNow);
     let insTimeManual = false;
@@ -3027,7 +3037,8 @@
       buildInsulinWheelPickers();
       renderInsulinTypeButtons();
       setWheelFromFloat(5.6, false);
-      setInsulinFromUnits(10, false);
+      insulinUnitsUserTouched = false;
+      setInsulinFromUnits(getLastUsedInsulinUnits(), false);
       selectEntryContext(entryContext);
       selectInsulinType('');
       updateTimeDisplay();
@@ -3095,11 +3106,18 @@
         }
       });
 
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          if (activeTab === 'today' || activeTab === 'insulin') {
+            window.scrollTo(0, 0);
+          }
+        }, 80);
+      });
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
-    }
-);
+    });
 
     function clearIosAppBadge() {
       try {
@@ -3109,18 +3127,62 @@
       } catch (e) {}
     }
 
+    function getCurrentAccountPrefs() {
+      const slot = localPrefs.myProfileId;
+      const prof = slot && appState.profiles ? appState.profiles[slot] : null;
+      const defs = getDefaultAccountPrefs(slot || 'grandma');
+      if (prof && prof.prefs && typeof prof.prefs === 'object') {
+        return Object.assign({}, defs, prof.prefs);
+      }
+      return Object.assign({}, defs, {
+        theme: localPrefs.theme || defs.theme,
+        fontScale: localPrefs.fontScale || defs.fontScale,
+        iconStyle: localPrefs.iconStyle || defs.iconStyle,
+        inputMode: localPrefs.inputMode || defs.inputMode,
+        showPlusMinus: localPrefs.showPlusMinus !== undefined ? localPrefs.showPlusMinus : defs.showPlusMinus
+      });
+    }
+
+    function updateCurrentAccountPref(key, value) {
+      const slot = localPrefs.myProfileId;
+      const prof = slot && appState.profiles ? appState.profiles[slot] : null;
+      if (!prof) return;
+      if (!prof.prefs || typeof prof.prefs !== 'object') {
+        prof.prefs = getDefaultAccountPrefs(slot);
+      }
+      prof.prefs[key] = value;
+      prof.updatedAt = Date.now();
+      saveToStorage();
+    }
+
     function loadFromStorage() {
+      let parsedState = null;
       try {
         const rawState = localStorage.getItem(STORAGE_KEY);
         if (rawState) {
-          const parsed = JSON.parse(rawState);
-          mergeRemoteState(parsed);
+          parsedState = JSON.parse(rawState);
+          mergeRemoteState(parsedState);
         }
         const rawPrefs = localStorage.getItem(PREFS_KEY);
         if (rawPrefs) {
           localPrefs = Object.assign(localPrefs, JSON.parse(rawPrefs));
           if (!localPrefs.syncUrl && DEFAULT_SYNC_URL) {
             localPrefs.syncUrl = DEFAULT_SYNC_URL;
+          }
+        }
+        // Однократная миграция прежних общих настроек в профиль текущего аккаунта
+        const slot = localPrefs.myProfileId;
+        if (slot && appState.profiles && appState.profiles[slot]) {
+          const remoteProf = parsedState && parsedState.profiles ? parsedState.profiles[slot] : null;
+          if (!remoteProf || !remoteProf.prefs) {
+            const defs = getDefaultAccountPrefs(slot);
+            appState.profiles[slot].prefs = {
+              theme: localPrefs.theme || defs.theme,
+              fontScale: localPrefs.fontScale || defs.fontScale,
+              iconStyle: localPrefs.iconStyle || defs.iconStyle,
+              inputMode: localPrefs.inputMode || defs.inputMode,
+              showPlusMinus: localPrefs.showPlusMinus !== undefined ? localPrefs.showPlusMinus : defs.showPlusMinus
+            };
           }
         }
       } catch (e) {}
@@ -3149,12 +3211,10 @@
         if (inviteParam === 'grandma' || inviteParam === 'mihail' || inviteParam === 'mama') {
           localPrefs.myProfileId = inviteParam;
           localPrefs.isLoggedIn = true;
-          localPrefs.fontScale = (inviteParam === 'grandma') ? 'large' : 'normal';
           changed = true;
         } else if (inviteParam === 'viewer') {
           localPrefs.myProfileId = 'mihail';
           localPrefs.isLoggedIn = true;
-          localPrefs.fontScale = 'normal';
           changed = true;
         }
         if (changed) {
@@ -3235,6 +3295,12 @@
 
     function getActiveInsulinEntries() {
       return getActiveEntries().filter((e) => isInsulinEntry(e));
+    }
+
+    function getLastUsedInsulinUnits() {
+      const allIns = getActiveInsulinEntries();
+      if (!allIns.length) return 0;
+      return getEntryInsulinUnits(allIns[allIns.length - 1]);
     }
 
     function getInsulinTypesList() {
@@ -3373,9 +3439,12 @@
       if (!appState.profiles[slot]) return;
       localPrefs.myProfileId = slot;
       localPrefs.isLoggedIn = true;
-      localPrefs.fontScale = (slot === 'grandma') ? 'large' : 'normal';
+      if (!appState.profiles[slot].prefs || typeof appState.profiles[slot].prefs !== 'object') {
+        appState.profiles[slot].prefs = getDefaultAccountPrefs(slot);
+      }
       saveToStorage();
       applyThemeAndScale();
+      applyAppIcon();
       updateAuthOverlay();
       switchTab('today');
       closeRoleSwitchModal();
@@ -3383,6 +3452,9 @@
       showToast('Вы вошли как: ' + (profile ? profile.name : slot));
       if (localPrefs.syncUrl) {
         await pullFromCloud(false);
+        applyThemeAndScale();
+        applyAppIcon();
+        syncAllInputStages(false);
       }
       syncWebpushrAttributes(false);
     }
@@ -3448,11 +3520,16 @@
         ['grandma', 'mihail', 'mama'].forEach((slot) => {
           const r = remote.profiles[slot];
           const l = appState.profiles[slot];
+          const defs = getDefaultAccountPrefs(slot);
           if (r && (!l || Number(r.updatedAt || 0) >= Number(l.updatedAt || 0))) {
+            const mergedPrefs = Object.assign({}, defs, l && l.prefs ? l.prefs : {}, r.prefs || {});
             appState.profiles[slot] = Object.assign({}, l, r, {
               id: slot,
-              role: slot === 'grandma' ? 'writer' : 'viewer'
+              role: slot === 'grandma' ? 'writer' : 'viewer',
+              prefs: mergedPrefs
             });
+          } else if (l) {
+            l.prefs = Object.assign({}, defs, l.prefs || {});
           }
         });
       }
@@ -3498,7 +3575,12 @@
         if (data && data.ok) {
           if (data.folderUrl) localPrefs.folderUrl = data.folderUrl;
           if (data.state) mergeRemoteState(data.state);
+          if (!insulinUnitsUserTouched) {
+            insulinUnits = getLastUsedInsulinUnits();
+          }
           saveToStorage();
+          applyThemeAndScale();
+          applyAppIcon();
           renderAll();
           setSyncStatus('ok', 'Google Drive');
           if (showFeedback) showToast('Синхронизировано с Google Drive!');
@@ -3619,6 +3701,7 @@
     }
 
     function snapInsulinWheel(u) {
+      insulinUnitsUserTouched = true;
       insulinUnits = Math.max(INS_MIN, Math.min(INS_MAX, Math.round(u)));
       syncAllInputStages(true);
       updateInsulinPreviewUI();
@@ -3628,6 +3711,7 @@
       const idx = Math.round(col.scrollTop / itemH);
       const nextU = Math.max(INS_MIN, Math.min(INS_MAX, INS_MIN + idx));
       if (nextU === insulinUnits) return;
+      insulinUnitsUserTouched = true;
       insulinUnits = nextU;
       highlightInsulinWheelItems();
       updateInsulinPreviewUI();
@@ -3662,18 +3746,34 @@
     }
 
     function setInsulinFromUnits(u, smooth = true) {
-      insulinUnits = Math.max(INS_MIN, Math.round(Number(u) || 1));
+      const parsed = Math.round(Number(u));
+      insulinUnits = Math.max(INS_MIN, isNaN(parsed) ? 0 : parsed);
       syncAllInputStages(smooth);
       updateInsulinPreviewUI();
     }
 
     function stepInsulinValue(delta) {
+      insulinUnitsUserTouched = true;
       setInsulinFromUnits(insulinUnits + delta, true);
     }
 
     function onInsulinDirectInputChanged(raw) {
-      const num = Math.round(parseFloat(String(raw || '').trim().replace(',', '.')));
-      if (!isNaN(num) && num >= 1) {
+      const cleaned = String(raw || '').trim().replace(',', '.');
+      if (cleaned === '') {
+        insulinUnitsUserTouched = true;
+        insulinUnits = 0;
+        const stepTxt = '0 ед.';
+        ['insStepperVal', 'calInsStepperVal'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = stepTxt;
+        });
+        syncInsulinWheelScrollPositions(false);
+        updateInsulinPreviewUI();
+        return;
+      }
+      const num = Math.round(parseFloat(cleaned));
+      if (!isNaN(num) && num >= 0) {
+        insulinUnitsUserTouched = true;
         insulinUnits = num;
         ['insDirectInput', 'calInsDirectInput'].forEach((id) => {
           const inp = document.getElementById(id);
@@ -3738,7 +3838,7 @@
         btn.classList.toggle('ins-active', active && calEntryKind === 'insulin');
       });
 
-      if ((localPrefs.inputMode || 'wheel') === 'wheel') {
+      if ((getCurrentAccountPrefs().inputMode || 'wheel') === 'wheel') {
         setTimeout(() => {
           if (calEntryKind === 'insulin') syncInsulinWheelScrollPositions(false);
           else syncWheelScrollPositions(false);
@@ -3852,17 +3952,22 @@
       const id = 'ins_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const ts = combineDateTimeMs(targetDateKey, timeToUse);
       const usedDrug = selectedInsulinName;
-      let units = Math.max(1, Math.round(insulinUnits));
-      if ((localPrefs.inputMode || 'wheel') === 'keyboard') {
+      let units = Math.max(0, Math.round(insulinUnits));
+      if ((getCurrentAccountPrefs().inputMode || 'wheel') === 'keyboard') {
         const inp = document.getElementById(forceToday ? 'insDirectInput' : 'calInsDirectInput');
         const parsed = inp ? Math.round(parseFloat(String(inp.value || '').trim().replace(',', '.'))) : NaN;
-        if (isNaN(parsed) || parsed < 1) {
-          showToast('Введите корректное число единиц');
+        if (isNaN(parsed) || parsed <= 0) {
+          showToast('Укажите дозу инсулина (больше 0)');
           return;
         }
         units = parsed;
-        insulinUnits = units;
       }
+      if (isNaN(units) || units <= 0) {
+        showToast('Укажите дозу инсулина (больше 0)');
+        return;
+      }
+      insulinUnits = units;
+      insulinUnitsUserTouched = false;
 
       const newEntry = {
         id: id,
@@ -3978,8 +4083,9 @@
     }
 
     function syncAllInputStages(smooth = false) {
-      const mode = localPrefs.inputMode || 'wheel';
-      const showPM = localPrefs.showPlusMinus !== false;
+      const prefs = getCurrentAccountPrefs();
+      const mode = prefs.inputMode || 'wheel';
+      const showPM = prefs.showPlusMinus !== false;
       const valStr = formatGlucoseVal(getCurrentEntryFloat());
 
       // Today stages
@@ -4070,14 +4176,13 @@
 
     function cycleEntryInputMode() {
       const order = ['wheel', 'keyboard', 'stepper'];
-      const cur = localPrefs.inputMode || 'wheel';
+      const cur = getCurrentAccountPrefs().inputMode || 'wheel';
       const next = order[(order.indexOf(cur) + 1) % order.length];
       setWriterInputMode(next);
     }
 
     function setWriterInputMode(mode) {
-      localPrefs.inputMode = mode;
-      saveToStorage();
+      updateCurrentAccountPref('inputMode', mode);
       syncAllInputStages(false);
       updateEntryPreviewUI();
       updateInsulinPreviewUI();
@@ -4089,14 +4194,15 @@
         else inp = document.getElementById(calEntryKind === 'insulin' ? 'calInsDirectInput' : 'directNumberInput');
         if (inp) { inp.focus(); inp.select(); }
       }
+      pushToCloud();
     }
 
-
     function toggleShowPlusMinus() {
-      localPrefs.showPlusMinus = (localPrefs.showPlusMinus === false);
-      saveToStorage();
+      const cur = getCurrentAccountPrefs().showPlusMinus !== false;
+      updateCurrentAccountPref('showPlusMinus', !cur);
       syncAllInputStages(false);
       if (activeTab === 'profile') renderSettingsTab();
+      pushToCloud();
     }
 
     function onDirectInputChanged(raw) {
@@ -4260,7 +4366,7 @@
       const targetDateKey = forceToday ? todayKey : selectedDateKey;
 
       let val = getCurrentEntryFloat();
-      if ((localPrefs.inputMode || 'wheel') === 'keyboard') {
+      if ((getCurrentAccountPrefs().inputMode || 'wheel') === 'keyboard') {
         const inp = document.getElementById(forceToday ? 'todayDirectInput' : 'directNumberInput');
         const raw = inp ? String(inp.value || '').trim().replace(',', '.') : '';
         const parsed = parseFloat(raw);
@@ -4876,7 +4982,7 @@
         if (nav) nav.classList.toggle('active', t === tab);
       });
       renderAll();
-      if ((tab === 'today' || tab === 'insulin' || tab === 'calendar') && isWriter() && (localPrefs.inputMode || 'wheel') === 'wheel') {
+      if ((tab === 'today' || tab === 'insulin' || tab === 'calendar') && isWriter() && (getCurrentAccountPrefs().inputMode || 'wheel') === 'wheel') {
         syncWheelScrollPositions(false);
         syncInsulinWheelScrollPositions(false);
       }
@@ -5191,17 +5297,20 @@
      * НАСТРОЙКИ, ТЕМЫ, АВАТАР И СЕМЕЙНЫЙ СПИСОК
      ********************************************************************/
     function applyThemeAndScale() {
-      document.documentElement.dataset.theme = localPrefs.theme || 'cream';
-      document.documentElement.dataset.scale = localPrefs.fontScale || 'normal';
-      const themeObj = THEMES.find((t) => t.id === localPrefs.theme) || THEMES[0];
+      const prefs = getCurrentAccountPrefs();
+      const themeId = prefs.theme || 'cream';
+      const fontScale = prefs.fontScale || 'normal';
+      document.documentElement.dataset.theme = themeId;
+      document.documentElement.dataset.scale = fontScale;
+      const themeObj = THEMES.find((t) => t.id === themeId) || THEMES[0];
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.content = themeObj.meta;
       const metaBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-      if (metaBar) metaBar.content = themeObj.dark ? 'black-translucent' : 'default';
+      if (metaBar) metaBar.content = 'black-translucent';
     }
 
     function applyAppIcon() {
-      const style = localPrefs.iconStyle || 'auto';
+      const style = getCurrentAccountPrefs().iconStyle || 'auto';
       let href = './icon-light-180.png';
       if (style === 'dark') href = './icon-dark-180.png';
       else if (style === 'sunrise') href = './icon-sunrise-180.png';
@@ -5215,26 +5324,25 @@
     }
 
     function setAppIconStyle(style) {
-      localPrefs.iconStyle = style;
-      saveToStorage();
+      updateCurrentAccountPref('iconStyle', style);
       applyAppIcon();
       renderSettingsTab();
       showToast('Иконка обновлена');
+      pushToCloud();
     }
 
     function setTheme(themeId) {
-      localPrefs.theme = themeId;
-      saveToStorage();
+      updateCurrentAccountPref('theme', themeId);
       applyThemeAndScale();
       renderSettingsTab();
+      pushToCloud();
     }
 
     function setFontScale(scale) {
-      localPrefs.fontScale = scale;
-      localStorage.setItem(PREFS_KEY + '_scaled', '1');
-      saveToStorage();
+      updateCurrentAccountPref('fontScale', scale);
       applyThemeAndScale();
       renderSettingsTab();
+      pushToCloud();
     }
 
     function renderSettingsTab() {
@@ -5284,12 +5392,13 @@
       });
 
       // Темы
+      const prefs = getCurrentAccountPrefs();
       const tGrid = document.getElementById('themesGrid');
       tGrid.innerHTML = '';
       THEMES.forEach((t) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'theme-card-btn' + (localPrefs.theme === t.id ? ' active' : '');
+        btn.className = 'theme-card-btn' + (prefs.theme === t.id ? ' active' : '');
         btn.innerHTML = `<span class="theme-swatch-dot" style="background:${t.dot}"></span><span>${t.name}</span>`;
         btn.onclick = () => setTheme(t.id);
         tGrid.appendChild(btn);
@@ -5298,7 +5407,7 @@
       // Иконки приложения
       const iGrid = document.getElementById('iconChoicesGrid');
       if (iGrid) {
-        const activeIcon = localPrefs.iconStyle || 'auto';
+        const activeIcon = prefs.iconStyle || 'auto';
         iGrid.innerHTML = '';
         ICON_STYLES.forEach((ic) => {
           const btn = document.createElement('button');
@@ -5315,7 +5424,7 @@
       const inputModeCard = document.getElementById('writerInputModeCard');
       if (inputModeCard) {
         inputModeCard.classList.toggle('hidden', !writerMode);
-        const curMode = localPrefs.inputMode || 'wheel';
+        const curMode = prefs.inputMode || 'wheel';
         inputModeCard.querySelectorAll('[data-imode]').forEach((btn) => {
           const act = btn.dataset.imode === curMode;
           btn.classList.toggle('active-role', act);
@@ -5329,7 +5438,7 @@
         });
         const pmBtn = document.getElementById('togglePlusMinusBtn');
         const pmBox = document.getElementById('togglePlusMinusBox');
-        const pmOn = localPrefs.showPlusMinus !== false;
+        const pmOn = prefs.showPlusMinus !== false;
         if (pmBtn) pmBtn.classList.toggle('active', pmOn);
         if (pmBox) pmBox.textContent = pmOn ? '✓' : '';
       }
@@ -5337,8 +5446,8 @@
       renderInsulinSettingsCard(writerMode);
 
       // Кнопки масштаба
-      document.getElementById('scaleBtnNormal').style.borderColor = localPrefs.fontScale === 'normal' ? 'var(--accent)' : 'var(--card-border)';
-      document.getElementById('scaleBtnLarge').style.borderColor = localPrefs.fontScale === 'large' ? 'var(--accent)' : 'var(--card-border)';
+      document.getElementById('scaleBtnNormal').style.borderColor = prefs.fontScale === 'normal' ? 'var(--accent)' : 'var(--card-border)';
+      document.getElementById('scaleBtnLarge').style.borderColor = prefs.fontScale === 'large' ? 'var(--accent)' : 'var(--card-border)';
 
       // Состав семьи (3 аккаунта)
       const rList = document.getElementById('familyRosterList');
