@@ -1,6 +1,6 @@
 importScripts('https://cdn.webpushr.com/sw-server.min.js');
 
-const CACHE_NAME = 'sola-care-v6';
+const CACHE_NAME = 'sola-care-v7';
 const ASSETS = [
   './',
   './index.html',

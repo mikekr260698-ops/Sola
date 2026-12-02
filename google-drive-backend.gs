@@ -176,6 +176,13 @@ function defaultState() {
       targetLow: 3.9,
       targetHighFasting: 6.1,
       targetHighAfterMeal: 7.8,
+      insulinTypes: ['Лантус', 'НовоРапид'],
+      eveningInsulinReminder: {
+        enabled: true,
+        time: '21:00',
+        insulinName: 'Лантус',
+        lastSentDate: ''
+      },
       lastReminderSentAt: 0,
       updatedAt: 0
     },
@@ -276,6 +283,15 @@ function mergeStates(existing, incoming, actorId) {
   if (incSettings && Number(incSettings.updatedAt || 0) > Number(exSettings.updatedAt || 0)) {
     mergedSettings = Object.assign({}, exSettings, incSettings);
   }
+  if (!Array.isArray(mergedSettings.insulinTypes) || !mergedSettings.insulinTypes.length) {
+    mergedSettings.insulinTypes = base.settings.insulinTypes.slice();
+  }
+  const exRem = exSettings.eveningInsulinReminder || base.settings.eveningInsulinReminder;
+  const mRem = Object.assign({}, base.settings.eveningInsulinReminder, exRem, mergedSettings.eveningInsulinReminder || {});
+  if (exRem && exRem.lastSentDate && String(exRem.lastSentDate) > String(mRem.lastSentDate || '')) {
+    mRem.lastSentDate = exRem.lastSentDate;
+  }
+  mergedSettings.eveningInsulinReminder = mRem;
   // Не позволяем клиенту затереть серверную метку последнего напоминания более старой
   if (Number(exSettings.lastReminderSentAt || 0) > Number(mergedSettings.lastReminderSentAt || 0)) {
     mergedSettings.lastReminderSentAt = exSettings.lastReminderSentAt;
@@ -392,15 +408,25 @@ function updateReadableSheet(folder, state) {
     if (!ss) return;
 
     const entriesObj = state.entries || {};
-    const activeEntries = [];
+    const glucoseEntries = [];
+    const insulinEntries = [];
     Object.keys(entriesObj).forEach(function(id) {
       const ent = entriesObj[id];
       if (!ent || ent.deleted) return;
-      if (typeof ent.value !== 'number' && !ent.value) return;
-      activeEntries.push(ent);
+      if (ent.kind === 'insulin') {
+        const u = Number(ent.units !== undefined ? ent.units : ent.value);
+        if (!u || isNaN(u)) return;
+        insulinEntries.push(ent);
+      } else {
+        if (typeof ent.value !== 'number' && !ent.value) return;
+        glucoseEntries.push(ent);
+      }
     });
 
-    activeEntries.sort(function(a, b) {
+    glucoseEntries.sort(function(a, b) {
+      return Number(b.timestamp || 0) - Number(a.timestamp || 0);
+    });
+    insulinEntries.sort(function(a, b) {
       return Number(b.timestamp || 0) - Number(a.timestamp || 0);
     });
 
@@ -418,7 +444,7 @@ function updateReadableSheet(folder, state) {
     const dailyMap = {};
     const monthlyMap = {};
 
-    activeEntries.forEach(function(ent) {
+    glucoseEntries.forEach(function(ent) {
       const val = Number(ent.value);
       const ctx = ent.context || 'before_meal';
       const ctxLabel = CONTEXT_LABELS_RU[ctx] || ctx;
@@ -504,6 +530,26 @@ function updateReadableSheet(folder, state) {
 
     monthSheet.getRange(1, 1, monthRows.length, monthHeaders.length).setValues(monthRows);
     monthSheet.getRange(1, 1, 1, monthHeaders.length).setFontWeight('bold');
+
+    // Лист 4: Инсулин
+    let insulinSheet = ss.getSheetByName('Инсулин');
+    if (!insulinSheet) {
+      insulinSheet = ss.insertSheet('Инсулин');
+    }
+    insulinSheet.clearContents();
+
+    const insHeaders = ['Дата', 'Время', 'Препарат', 'Доза (ед.)', 'Заметка', 'ID'];
+    const insRows = [insHeaders];
+
+    insulinEntries.forEach(function(ent) {
+      const units = Number(ent.units !== undefined ? ent.units : ent.value);
+      const insName = ent.insulinName || 'Инсулин';
+      const note = ent.note ? String(ent.note).trim() : '';
+      insRows.push([ent.dateKey || '', ent.timeStr || '', insName, units, note, ent.id || '']);
+    });
+
+    insulinSheet.getRange(1, 1, insRows.length, insHeaders.length).setValues(insRows);
+    insulinSheet.getRange(1, 1, 1, insHeaders.length).setFontWeight('bold');
   } catch (ignore) {}
 }
 
@@ -544,7 +590,7 @@ function sendPushToGrandmaOnly(state, title, message) {
 }
 
 /**
- * Проверяет каждые 30 минут, прошло ли 12 часов с последней записи.
+ * Проверяет каждые 30 минут 12-часовую паузу по сахару и вечернее напоминание об инсулине.
  * Уведомление получает ТОЛЬКО Бабушка.
  */
 function checkInactivityAndNotifyGrandma() {
@@ -556,44 +602,93 @@ function checkInactivityAndNotifyGrandma() {
     const state = loadStateFromDrive(folder);
     if (!state || !state.entries) return;
 
-    let latestEntryTs = 0;
-    Object.keys(state.entries).forEach(function(id) {
-      const ent = state.entries[id];
-      if (!ent || ent.deleted) return;
-      const ts = Number(ent.timestamp || 0);
-      if (ts > latestEntryTs) latestEntryTs = ts;
-    });
-
-    // Пока нет ни одной записи — не тревожим
-    if (!latestEntryTs) return;
-
-    const nowMs = Date.now();
-    const reminderHours = (state.settings && Number(state.settings.reminderHours)) || REMINDER_HOURS;
-    const elapsedMs = nowMs - latestEntryTs;
-
-    if (elapsedMs < reminderHours * 3600000) {
-      return;
-    }
-
-    const lastSent = (state.settings && Number(state.settings.lastReminderSentAt)) || 0;
-    if (lastSent > latestEntryTs && (nowMs - lastSent) < REMINDER_COOLDOWN_HOURS * 3600000) {
-      return;
-    }
-
-    const sent = sendPushToGrandmaOnly(
-      state,
-      '☀️ Сола • Время для заботы',
-      'Прошло уже 12 часов с последней отметки. Загляните на минутку и запишите показатель 💛'
-    );
-
-    if (sent) {
-      if (!state.settings) state.settings = {};
-      state.settings.lastReminderSentAt = nowMs;
-      state.updatedAt = nowMs;
-      saveStateToDrive(folder, state);
-    }
+    checkGlucoseInactivityReminder_(folder, state);
+    checkEveningInsulinReminder(folder, state);
   } finally {
     lock.releaseLock();
+  }
+}
+
+function checkGlucoseInactivityReminder_(folder, state) {
+  let latestEntryTs = 0;
+  Object.keys(state.entries).forEach(function(id) {
+    const ent = state.entries[id];
+    if (!ent || ent.deleted || ent.kind === 'insulin') return;
+    const ts = Number(ent.timestamp || 0);
+    if (ts > latestEntryTs) latestEntryTs = ts;
+  });
+
+  // Пока нет ни одной записи сахара — не тревожим
+  if (!latestEntryTs) return;
+
+  const nowMs = Date.now();
+  const reminderHours = (state.settings && Number(state.settings.reminderHours)) || REMINDER_HOURS;
+  const elapsedMs = nowMs - latestEntryTs;
+
+  if (elapsedMs < reminderHours * 3600000) {
+    return;
+  }
+
+  const lastSent = (state.settings && Number(state.settings.lastReminderSentAt)) || 0;
+  if (lastSent > latestEntryTs && (nowMs - lastSent) < REMINDER_COOLDOWN_HOURS * 3600000) {
+    return;
+  }
+
+  const sent = sendPushToGrandmaOnly(
+    state,
+    '☀️ Сола • Время для заботы',
+    'Прошло уже 12 часов с последней отметки. Загляните на минутку и запишите показатель 💛'
+  );
+
+  if (sent) {
+    if (!state.settings) state.settings = {};
+    state.settings.lastReminderSentAt = nowMs;
+    state.updatedAt = nowMs;
+    saveStateToDrive(folder, state);
+  }
+}
+
+function checkEveningInsulinReminder(folder, state) {
+  const settings = state.settings || {};
+  const rem = settings.eveningInsulinReminder;
+  if (!rem || rem.enabled === false) return;
+
+  const tz = Session.getScriptTimeZone();
+  const now = new Date();
+  const todayStr = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  const nowHHMM = Utilities.formatDate(now, tz, 'HH:mm');
+  const targetTime = String(rem.time || '21:00');
+  const insulinName = String(rem.insulinName || 'Лантус');
+
+  if (nowHHMM < targetTime) return;
+  if (rem.lastSentDate === todayStr) return;
+
+  let hasEveningInsulinToday = false;
+  Object.keys(state.entries || {}).forEach(function(id) {
+    const ent = state.entries[id];
+    if (!ent || ent.deleted || ent.kind !== 'insulin') return;
+    if (ent.dateKey !== todayStr) return;
+    if ((ent.timeStr && String(ent.timeStr) >= '17:00') || ent.insulinName === insulinName) {
+      hasEveningInsulinToday = true;
+    }
+  });
+
+  if (hasEveningInsulinToday) return;
+
+  const sent = sendPushToGrandmaOnly(
+    state,
+    '💉 Сола • Вечерний инсулин',
+    'Пора поставить вечерний инсулин (' + insulinName + ') и отметить дозу в дневнике 💛'
+  );
+
+  if (sent) {
+    if (!state.settings) state.settings = {};
+    if (!state.settings.eveningInsulinReminder) {
+      state.settings.eveningInsulinReminder = { enabled: true, time: targetTime, insulinName: insulinName, lastSentDate: '' };
+    }
+    state.settings.eveningInsulinReminder.lastSentDate = todayStr;
+    state.updatedAt = Date.now();
+    saveStateToDrive(folder, state);
   }
 }
 
