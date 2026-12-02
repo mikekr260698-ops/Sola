@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde6c4" />
+      <stop offset="52%" stop-color="#f5a97f" />
+      <stop offset="100%" stop-color="#d96b43" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="44%" r="42%">
+      <stop offset="0%" stop-color="#fff8e7" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#ffd180" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sunDisc" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf5" />
+      <stop offset="100%" stop-color="#fcd34d" />
+    </linearGradient>
+    <linearGradient id="waveBack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff7ed" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#fed7aa" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="waveFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#ffedd5" stop-opacity="0.72" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#skyGrad)" />
+  <circle cx="256" cy="226" r="190" fill="url(#sunGlow)" />
+  <circle cx="256" cy="228" r="96" fill="url(#sunDisc)" />
+  <path d="M0 328 Q145 270 286 322 T512 308 L512 512 L0 512 Z" fill="url(#waveBack)" />
+  <path d="M0 364 Q165 322 315 368 T512 344 L512 512 L0 512 Z" fill="url(#waveFront)" />
+  <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="6" />
+</svg>
