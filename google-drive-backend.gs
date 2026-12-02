@@ -146,6 +146,8 @@ function defaultState() {
         color: '#2563eb',
         avatar: '',
         pushSid: '',
+        notifyMode: 'high_only',
+        notifyHighThreshold: 8.5,
         updatedAt: 0
       },
       mama: {
@@ -161,6 +163,8 @@ function defaultState() {
         color: '#d65a7b',
         avatar: '',
         pushSid: '',
+        notifyMode: 'high_only',
+        notifyHighThreshold: 8.5,
         updatedAt: 0
       }
     },

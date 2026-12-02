@@ -1882,21 +1882,57 @@
         <div id="familyRosterList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
-      <!-- 12-HOUR REMINDER NOTIFICATIONS -->
+      <!-- PUSH NOTIFICATIONS (12H FOR WRITER / INSTANT OR HIGH FOR RELATIVES) -->
       <div class="card settings-card">
-        <div class="card-title">🔔 Напоминания (через 12 часов)</div>
+        <div id="notifCardTitle" class="card-title">🔔 Уведомления</div>
         <div id="notifWriterPanel">
           <p style="font-size:13.5px;color:var(--text-muted);font-weight:600;margin-bottom:10px;">
-            Если пройдёт 12 часов без новой записи, Сола отправит вам мягкое напоминание. Уведомления приходят только вам.
+            Если пройдёт 12 часов без новой записи, Сола отправит вам мягкое напоминание. Напоминания приходят только вам.
           </p>
-          <button id="btnEnableNotifs" type="button" class="primary-cta" style="width:100%;min-height:48px;font-size:15px;" onclick="enableGrandmaReminders()">🔔 Включить напоминания на этом iPhone</button>
-          <div id="webpushr-subscription-button" style="margin-top:8px;"></div>
+          <button id="btnEnableNotifsWriter" type="button" class="primary-cta" style="width:100%;min-height:48px;font-size:15px;" onclick="enableDeviceNotifications()">🔔 Включить напоминания на этом iPhone</button>
         </div>
-        <div id="notifViewerPanel" class="hidden">
+        <div id="notifViewerPanel" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
           <p style="font-size:13.5px;color:var(--text-muted);font-weight:600;">
-            Автоматическое напоминание через 12 часов настроено только для телефона Бабушки, чтобы не беспокоить остальных членов семьи.
+            Выберите, когда присылать уведомления на этот iPhone при новых отметках Бабушки:
           </p>
+          <button id="btnEnableNotifsViewer" type="button" class="primary-cta" style="width:100%;min-height:48px;font-size:15px;" onclick="enableDeviceNotifications()">🔔 Включить уведомления на этом iPhone</button>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <button type="button" class="test-role-btn" data-nmode="high_only" onclick="setViewerNotifyMode('high_only')">
+              <div class="test-role-emoji" style="width:38px;height:38px;font-size:18px;">⚠️</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:900;font-size:14.5px;">Только высокий или низкий</div>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Тревожное оповещение, если показатель вышел за порог</div>
+              </div>
+              <span class="tag-box"></span>
+            </button>
+            <button type="button" class="test-role-btn" data-nmode="all" onclick="setViewerNotifyMode('all')">
+              <div class="test-role-emoji" style="width:38px;height:38px;font-size:18px;">📲</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:900;font-size:14.5px;">Всегда при каждой записи</div>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Узнавать сразу о каждом новом измерении</div>
+              </div>
+              <span class="tag-box"></span>
+            </button>
+            <button type="button" class="test-role-btn" data-nmode="off" onclick="setViewerNotifyMode('off')">
+              <div class="test-role-emoji" style="width:38px;height:38px;font-size:18px;">🔕</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:900;font-size:14.5px;">Не беспокоить</div>
+                <div style="font-size:12px;color:var(--text-muted);font-weight:700;">Смотреть дневник только при открытии приложения</div>
+              </div>
+              <span class="tag-box"></span>
+            </button>
+          </div>
+          <div id="viewerThresholdWrap">
+            <label class="field-label">Порог высокого показателя (ммоль/л)</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+              <button type="button" class="secondary-btn thresh-btn" data-th="7.8" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(7.8)">≥ 7.8</button>
+              <button type="button" class="secondary-btn thresh-btn" data-th="8.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(8.5)">≥ 8.5</button>
+              <button type="button" class="secondary-btn thresh-btn" data-th="9.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(9.5)">≥ 9.5</button>
+              <button type="button" class="secondary-btn thresh-btn" data-th="10.5" style="min-height:38px;padding:6px;font-size:13px;" onclick="setViewerHighThreshold(10.5)">≥ 10.5</button>
+            </div>
+          </div>
         </div>
+        <div id="webpushr-subscription-button" style="margin-top:4px;"></div>
         <div id="pushStatusBox" class="status-box">Проверка статуса уведомлений...</div>
       </div>
 
@@ -2112,8 +2148,8 @@
       return {
         profiles: {
           grandma: { id: 'grandma', role: 'writer', relation: 'Главный дневник', name: 'Бабушка', username: 'babushka', email: '', googleSub: '', passHash: '', registered: true, color: '#d97706', avatar: '', pushSid: '', updatedAt: 0 },
-          mihail: { id: 'mihail', role: 'viewer', relation: 'Внук', name: 'Михаил', username: 'mihail', email: '', googleSub: '', passHash: '', registered: true, color: '#2563eb', avatar: '', pushSid: '', updatedAt: 0 },
-          mama: { id: 'mama', role: 'viewer', relation: 'Дочь', name: 'Мама', username: 'mama', email: '', googleSub: '', passHash: '', registered: true, color: '#d65a7b', avatar: '', pushSid: '', updatedAt: 0 }
+          mihail: { id: 'mihail', role: 'viewer', relation: 'Внук', name: 'Михаил', username: 'mihail', email: '', googleSub: '', passHash: '', registered: true, color: '#2563eb', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, updatedAt: 0 },
+          mama: { id: 'mama', role: 'viewer', relation: 'Дочь', name: 'Мама', username: 'mama', email: '', googleSub: '', passHash: '', registered: true, color: '#d65a7b', avatar: '', pushSid: '', notifyMode: 'high_only', notifyHighThreshold: 8.5, updatedAt: 0 }
         },
         entries: {},
         settings: {
@@ -2191,9 +2227,7 @@
         if (localPrefs.syncUrl) {
           pullFromCloud(false);
         }
-        if (isWriter()) {
-          syncWebpushrAttributes(false);
-        }
+        syncWebpushrAttributes(false);
       } else if (localPrefs.syncUrl && localPrefs.familyPass) {
         fetchRemoteWithCode(localPrefs.familyPass).then(() => updateAuthOverlay());
       }
@@ -2491,7 +2525,7 @@
       if (localPrefs.syncUrl) {
         await pullFromCloud(false);
       }
-      if (isWriter()) syncWebpushrAttributes(false);
+      syncWebpushrAttributes(false);
     }
 
     function openRoleSwitchModal() {
@@ -2856,7 +2890,7 @@
       const id = 'ent_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const ts = combineDateTimeMs(selectedDateKey, timeToUse);
 
-      appState.entries[id] = {
+      const newEntry = {
         id: id,
         dateKey: selectedDateKey,
         timeStr: timeToUse,
@@ -2868,6 +2902,7 @@
         updatedAt: Date.now(),
         deleted: false
       };
+      appState.entries[id] = newEntry;
 
       if (noteEl) {
         noteEl.value = '';
@@ -2880,6 +2915,7 @@
       saveToStorage();
       renderAll();
       showToast(`Записано: ${val.toFixed(1)} ммоль/л`);
+      notifyRelativesAboutEntry(newEntry);
       await pushToCloud();
     }
 
@@ -3553,8 +3589,11 @@
 
       // Панель уведомлений
       const writerMode = isWriter();
+      const nTitle = document.getElementById('notifCardTitle');
+      if (nTitle) nTitle.textContent = writerMode ? '🔔 Напоминания (через 12 часов)' : '🔔 Уведомления о записях';
       document.getElementById('notifWriterPanel').classList.toggle('hidden', !writerMode);
       document.getElementById('notifViewerPanel').classList.toggle('hidden', writerMode);
+      if (!writerMode) renderViewerNotifyControls(me);
       updatePushStatusBox();
 
       // Google Drive Sync поля
@@ -3731,7 +3770,7 @@
     }
 
     /********************************************************************
-     * WEBPUSHR PUSH-УВЕДОМЛЕНИЯ (ТОЛЬКО ДЛЯ БАБУШКИ)
+     * WEBPUSHR PUSH-УВЕДОМЛЕНИЯ (БАБУШКЕ 12Ч + НАСТРОЙКИ РОДСТВЕННИКОВ)
      ********************************************************************/
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -3742,33 +3781,97 @@
       return out;
     }
 
+    function renderViewerNotifyControls(me) {
+      const mode = (me && me.notifyMode) ? me.notifyMode : 'high_only';
+      const th = Number((me && me.notifyHighThreshold) || 8.5);
+      document.querySelectorAll('#notifViewerPanel [data-nmode]').forEach((btn) => {
+        const active = btn.dataset.nmode === mode;
+        btn.classList.toggle('active-role', active);
+        const box = btn.querySelector('.tag-box');
+        if (box) {
+          box.textContent = active ? '✓' : '';
+          box.style.background = active ? 'var(--accent)' : 'var(--card)';
+          box.style.borderColor = active ? 'var(--accent)' : 'var(--card-border)';
+          box.style.color = active ? '#fff' : 'inherit';
+        }
+      });
+      const thWrap = document.getElementById('viewerThresholdWrap');
+      if (thWrap) thWrap.classList.toggle('hidden', mode !== 'high_only');
+      document.querySelectorAll('.thresh-btn').forEach((b) => {
+        const isSel = Math.abs(Number(b.dataset.th) - th) < 0.05;
+        b.style.borderColor = isSel ? 'var(--accent)' : 'var(--card-border)';
+        b.style.background = isSel ? 'var(--accent-soft)' : 'var(--card-soft)';
+        b.style.color = isSel ? 'var(--accent)' : 'var(--text)';
+      });
+    }
+
+    async function setViewerNotifyMode(mode) {
+      const me = appState.profiles[localPrefs.myProfileId];
+      if (!me || me.role === 'writer') return;
+      me.notifyMode = mode;
+      me.updatedAt = Date.now();
+      saveToStorage();
+      renderViewerNotifyControls(me);
+      updatePushStatusBox();
+      const labels = {
+        high_only: 'Уведомления: только при высоком/низком',
+        all: 'Уведомления: при каждой новой записи',
+        off: 'Уведомления отключены'
+      };
+      showToast(labels[mode] || 'Сохранено');
+      await pushToCloud();
+    }
+
+    async function setViewerHighThreshold(val) {
+      const me = appState.profiles[localPrefs.myProfileId];
+      if (!me || me.role === 'writer') return;
+      me.notifyHighThreshold = Number(val) || 8.5;
+      me.updatedAt = Date.now();
+      saveToStorage();
+      renderViewerNotifyControls(me);
+      updatePushStatusBox();
+      showToast(`Порог уведомления: ≥ ${me.notifyHighThreshold.toFixed(1)} ммоль/л`);
+      await pushToCloud();
+    }
+
     function updatePushStatusBox() {
       const box = document.getElementById('pushStatusBox');
       if (!box) return;
+      const myId = localPrefs.myProfileId || 'grandma';
+      const me = appState.profiles[myId] || appState.profiles.grandma;
       const grandma = appState.profiles.grandma;
+      const mySid = me && me.pushSid ? String(me.pushSid).trim() : '';
       const gSid = grandma && grandma.pushSid ? String(grandma.pushSid).trim() : '';
       const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
 
-      if (!isWriter()) {
-        box.innerHTML = gSid
-          ? `🟢 У Бабушки напоминания через 12ч включены (ID: ${escapeHtml(gSid)})`
-          : `⚪ Бабушка ещё не включила напоминания на своём iPhone`;
+      let myStatus = '';
+      if (perm === 'unsupported') {
+        myStatus = '⚠️ На iPhone добавьте Солу на экран «Домой» через Safari (iOS 16.4+), чтобы получать уведомления.';
+      } else if (perm !== 'granted') {
+        myStatus = '🔴 На этом iPhone уведомления ещё не включены.';
+      } else if (mySid) {
+        myStatus = `🟢 Этот iPhone подключён (Push ID: ${escapeHtml(mySid)})`;
+      } else {
+        const err = lastPushError ? ` (${escapeHtml(lastPushError)})` : '';
+        myStatus = `🟡 Разрешение есть, завершаем привязку сервера${err}`;
+      }
+
+      if (isWriter()) {
+        box.innerHTML = myStatus;
         return;
       }
 
-      if (perm === 'unsupported') {
-        box.innerHTML = '⚠️ На iPhone добавьте Солу на экран «Домой» через Safari (iOS 16.4+), чтобы получать уведомления.';
-      } else if (perm !== 'granted') {
-        box.innerHTML = '🔴 Напоминания на этом iPhone пока не включены.';
-      } else if (gSid) {
-        box.innerHTML = `🟢 Напоминания через 12ч активны (Push ID: ${escapeHtml(gSid)})`;
-      } else {
-        const err = lastPushError ? ` (${escapeHtml(lastPushError)})` : '';
-        box.innerHTML = `🟡 Разрешение получено, завершаем привязку сервера${err}`;
-      }
+      const mode = me.notifyMode || 'high_only';
+      const modeDesc = mode === 'all'
+        ? 'Режим: при каждой записи'
+        : (mode === 'off' ? 'Режим: не беспокоить' : `Режим: высокий ≥ ${Number(me.notifyHighThreshold || 8.5).toFixed(1)} или < 3.9`);
+      const gStatus = gSid
+        ? `🟢 Напоминания Бабушке (12ч) активны`
+        : `⚪ Бабушка ещё не включила 12ч напоминания`;
+      box.innerHTML = `<div>${myStatus}</div><div style="margin-top:4px;color:var(--text-muted);">${modeDesc}</div><div style="margin-top:4px;">${gStatus}</div>`;
     }
 
-    async function subscribeGrandmaToWebpushr() {
+    async function subscribeCurrentUserToWebpushr() {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         lastPushError = 'Нет PushManager';
         return { ok: false };
@@ -3777,6 +3880,10 @@
         lastPushError = 'Нет разрешения';
         return { ok: false };
       }
+      const myId = localPrefs.myProfileId;
+      const me = appState.profiles[myId];
+      if (!me) return { ok: false };
+
       try {
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
@@ -3806,8 +3913,8 @@
         await fetch('https://bot.webpushr.com/subscribe/attributes/', {
           method: 'POST',
           body: JSON.stringify({
-            workerId: 'grandma',
-            adminName: appState.profiles.grandma.name || 'Бабушка',
+            workerId: myId,
+            adminName: me.name || myId,
             sid: sub.endpoint,
             site_id: WEBPUSHR_PUBLIC_KEY
           })
@@ -3826,8 +3933,8 @@
 
         if (pushSid) {
           lastPushError = '';
-          appState.profiles.grandma.pushSid = pushSid;
-          appState.profiles.grandma.updatedAt = Date.now();
+          me.pushSid = pushSid;
+          me.updatedAt = Date.now();
           saveToStorage();
           await pushToCloud();
           updatePushStatusBox();
@@ -3844,22 +3951,24 @@
     }
 
     function syncWebpushrAttributes(skipSubscribe) {
+      const myId = localPrefs.myProfileId;
+      const me = appState.profiles[myId];
+      if (!me) return;
       try {
-        if (typeof webpushr !== 'undefined' && isWriter()) {
+        if (typeof webpushr !== 'undefined') {
           webpushr('attributes', {
-            workerId: 'grandma',
-            adminName: appState.profiles.grandma.name || 'Бабушка'
+            workerId: myId,
+            adminName: me.name || myId
           });
         }
       } catch (e) {}
-      if (!skipSubscribe && isWriter() && 'Notification' in window && Notification.permission === 'granted') {
-        subscribeGrandmaToWebpushr();
+      if (!skipSubscribe && 'Notification' in window && Notification.permission === 'granted') {
+        subscribeCurrentUserToWebpushr();
       }
     }
 
     // Прямой вызов Notification.requestPermission() внутри onClick (обязательно для iOS 16.4+ PWA)
-    async function enableGrandmaReminders() {
-      if (!isWriter()) return;
+    async function enableDeviceNotifications() {
       if (!('Notification' in window)) {
         showToast('Уведомления на iPhone работают после добавления на экран «Домой».');
         return;
@@ -3868,9 +3977,10 @@
         const perm = await Notification.requestPermission();
         if (perm === 'granted') {
           syncWebpushrAttributes(true);
-          const res = await subscribeGrandmaToWebpushr();
+          const res = await subscribeCurrentUserToWebpushr();
           if (res.ok && res.sid) {
-            showToast('Напоминания через 12ч включены! Отправляем тест...');
+            const writerMode = isWriter();
+            showToast('Уведомления включены! Отправляем тест...');
             fetch('https://api.webpushr.com/v1/notification/send/sid', {
               method: 'POST',
               headers: {
@@ -3879,8 +3989,10 @@
                 'Content-Type': 'application/json'
               },
               body: JSON.stringify({
-                title: '☀️ Сола • Напоминания готовы',
-                message: 'Если пройдёт 12 часов без записи, я бережно напомню вам 💛',
+                title: writerMode ? '☀️ Сола • Напоминания готовы' : '☀️ Сола • Уведомления включены',
+                message: writerMode
+                  ? 'Если пройдёт 12 часов без записи, я бережно напомню вам 💛'
+                  : 'Вы будете получать уведомления согласно выбранному режиму в настройках.',
                 target_url: window.location.origin + window.location.pathname,
                 icon: window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'apple-touch-icon.png',
                 sid: Number(res.sid)
@@ -3894,6 +4006,70 @@
         }
       } catch (err) {
         showToast('Ошибка: ' + (err.message || err));
+      }
+    }
+
+    function enableGrandmaReminders() {
+      return enableDeviceNotifications();
+    }
+
+    async function notifyRelativesAboutEntry(entry) {
+      if (!entry) return;
+      const val = Number(entry.value);
+      const writer = appState.profiles.grandma;
+      const writerName = (writer && writer.name) ? writer.name : 'Бабушка';
+      const ctxLabel = (CONTEXT_META[entry.context] || CONTEXT_META.before_meal).label;
+      const zone = getZoneInfo(val, entry.context);
+      const baseOrigin = window.location.origin + window.location.pathname;
+      const iconUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'apple-touch-icon.png';
+
+      const viewers = ['mihail', 'mama'];
+      for (const vid of viewers) {
+        const viewer = appState.profiles[vid];
+        if (!viewer) continue;
+        const mode = viewer.notifyMode || 'high_only';
+        if (mode === 'off') continue;
+        const sid = viewer.pushSid ? String(viewer.pushSid).trim() : '';
+        if (!sid && mode !== 'all' && mode !== 'high_only') continue;
+        // Без pushSid и при локальном тестировании не отправляем лишние запросы
+        if (!sid) continue;
+
+        const highThreshold = Number(viewer.notifyHighThreshold || 8.5);
+        const isHigh = val >= highThreshold;
+        const isLow = val < 3.9;
+        if (mode === 'high_only' && !isHigh && !isLow) continue;
+
+        let title = `☀️ Сола • Новая запись: ${val.toFixed(1)}`;
+        let message = `${writerName} отметила ${val.toFixed(1)} ммоль/л • ${ctxLabel} (${entry.timeStr}) • ${zone.label}`;
+        if (isHigh) {
+          title = `⚠️ Сола • Высокий показатель: ${val.toFixed(1)}`;
+          message = `${writerName}: ${val.toFixed(1)} ммоль/л (${ctxLabel}, ${entry.timeStr}). Стоит обратить внимание.`;
+        } else if (isLow) {
+          title = `💧 Сола • Низкий показатель: ${val.toFixed(1)}`;
+          message = `${writerName}: ${val.toFixed(1)} ммоль/л (${ctxLabel}, ${entry.timeStr}).`;
+        }
+
+        const endpoint = /^\d+$/.test(sid)
+          ? 'https://api.webpushr.com/v1/notification/send/sid'
+          : 'https://api.webpushr.com/v1/notification/send/attribute';
+        const bodyObj = {
+          title: title,
+          message: message,
+          target_url: baseOrigin,
+          icon: iconUrl
+        };
+        if (/^\d+$/.test(sid)) bodyObj.sid = Number(sid);
+        else bodyObj.attribute = { workerId: vid };
+
+        fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'webpushrKey': WEBPUSHR_KEY,
+            'webpushrAuthToken': WEBPUSHR_AUTH_TOKEN,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(bodyObj)
+        }).catch(() => {});
       }
     }
   </script>
